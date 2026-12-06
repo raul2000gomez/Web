@@ -181,6 +181,11 @@ export async function crearAlmacenFirebase(config) {
     redireccion() { return redireccion; },
 
     usuario() { return usuarioDe(usuarioActual); },
+    /* La sesión de ahora, para dar de alta este dispositivo en los avisos (js/avisos.js): { uid, token() }. */
+    sesion() {
+      const u = autenticacion.currentUser;
+      return u ? { uid: u.uid, token: () => u.getIdToken() } : null;
+    },
     onUsuario(cb) { oyentesUsuario.add(cb); if (usuarioActual) cb(usuarioDe(usuarioActual)); return () => oyentesUsuario.delete(cb); },
     onEstado(cb) { oyentesEstado.add(cb); cb(estado); return () => oyentesEstado.delete(cb); },
 

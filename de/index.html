@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="../css/base.css">
   <!-- GitHub Pages guarda CSS y JS en caché 10 minutos: al cambiar con.css o con.js, sube el ?v=
        (aquí y en con/index.html) para que nadie mezcle una página nueva con archivos viejos. -->
-  <link rel="stylesheet" href="../css/con.css?v=12">
+  <link rel="stylesheet" href="../css/con.css?v=13">
 </head>
 <body>
 
@@ -117,6 +117,16 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M8.5 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1.5"/></svg>
             Invitar
           </button>
+        </div>
+      </div>
+      <!-- Si este dispositivo aún no tiene las notificaciones activadas, la lista ofrece activarlas: así llega el aviso
+           cuando otra persona añade una cosa. Solo donde se puede (el dominio de la app) y con alguien más en la lista;
+           lo decide con.js. Tras activarlas, o con «Ahora no», no vuelve a salir. -->
+      <div class="nota-avisos" id="nota-avisos" hidden>
+        <p id="texto-nota-avisos">¿Quieres que te avisemos cuando alguien añada una cosa?</p>
+        <div class="nota-avisos-botones">
+          <button type="button" class="boton-ancho" id="ahora-no-avisos">Ahora no</button>
+          <button type="button" class="boton-ancho principal" id="activar-avisos">Sí, avísame</button>
         </div>
       </div>
       <ul class="lista" id="cosas" role="list"></ul>
@@ -323,6 +333,6 @@
 
   <!-- La misma lógica que /con/: la página declara su tipo en data-tipo. -->
   <script src="../firebase-config.js"></script>
-  <script type="module" src="../js/con.js?v=14"></script>
+  <script type="module" src="../js/con.js?v=15"></script>
 </body>
 </html>

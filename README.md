@@ -20,6 +20,16 @@ También se pueden **dictar** las cosas, como en la app: con el campo vacío, al
 escribir hay un micrófono; lo que se dice va apareciendo en el campo y, al callar, se queda ahí para
 revisarlo y guardarlo con la flecha. Usa el reconocimiento de voz del navegador (Chrome, Safari, Edge…);
 si no lo tiene, como Firefox, no hay micrófono.
+Cuando alguien añade una cosa, la demás gente de la lista recibe una **notificación** en los
+dispositivos donde la activó (la envía la función de avisos de la app). Quien llega por un enlace no
+pasa por los ajustes de la app, así que la lista se lo pregunta: «¿Quieres que te avisemos cuando
+alguien añada una cosa?», con **Sí, avísame** y **Ahora no** (en Cosas con, la otra persona por su
+nombre). Sale mientras haya alguien más en la lista y este dispositivo no las tenga activadas, solo en
+el dominio de la app (allí está su service worker, que enseña los avisos; en Safari de iPhone, solo en
+la app instalada) y hasta que se activan o se dice «Ahora no». Activarlas aquí es lo mismo que en los
+ajustes de la app y se apunta en el mismo sitio (`cosas:avisos`). Si después se entra con otra cuenta
+o se cierra la sesión, el dispositivo pasa a avisar a la sesión nueva. Al abrir una lista se quitan
+sus avisos, que ya se están viendo (`js/avisos.js`).
 
 Tienen el aspecto de la app, como su pantalla de lista: fondo de color, flecha y título arriba, tus
 conexiones como filas en píldora y, abajo, un botón **Añadir cosas con** (o **Añadir cosas de**) que
@@ -46,6 +56,7 @@ js/almacen-firebase.js  Guardado en la nube (Firebase), cuentas y el aviso de ca
                         demás gente de la lista (la función de avisos de la app, /api/avisos/avisar)
 js/almacen-local.js     Guardado en el navegador cuando Firebase no está configurado
 js/fotos.js           Las fotos de las cosas: prepararlas (reducirlas a JPEG) y su forma
+js/avisos.js          Las notificaciones de este dispositivo: activarlas desde la lista (dominio de la app)
 js/util.js            Utilidades (paleta, tono, identificadores…)
 firebase-config.js    ← Aquí van los datos de tu proyecto de Firebase
 firestore.rules       Reglas de seguridad para pegar en Firebase

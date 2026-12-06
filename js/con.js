@@ -5,6 +5,7 @@
 
 import { PALETA, APP_URL, tono, esColor, esId, colorPara, colorAleatorio, inicial, limpiar, tituloDe, tipoDe, enlaceDe, enProduccion, estaLlena, esDeDos, ordenar } from './util.js?v=2'; // Con versión: un util.js viejo en caché no tiene enProduccion.
 import { prepararFoto, fotoDe } from './fotos.js?v=1';
+import * as avisos from './avisos.js?v=1';
 import { crearAlmacenLocal } from './almacen-local.js?v=6'; // Con versión: el de antes no tiene grupos, novedades, sacar a gente, cambiar el texto ni fotos.
 
 const $ = s => document.querySelector(s);
@@ -27,6 +28,7 @@ const el = {
   candidatas: $('#candidatas'), listaCandidatas: $('#lista-candidatas'), sinCandidatas: $('#sin-candidatas'), anadirCosas: $('#anadir-cosas'),
   formCosaGrupo: $('#form-cosa-grupo'), campoCosaGrupo: $('#campo-cosa-grupo'), enviarGrupo: $('#enviar-grupo'),
   dictar: $('#dictar'), dictarGrupo: $('#dictar-grupo'), notaDictado: $('#nota-dictado'),
+  notaAvisos: $('#nota-avisos'), textoNotaAvisos: $('#texto-nota-avisos'), activarAvisos: $('#activar-avisos'), ahoraNoAvisos: $('#ahora-no-avisos'),
   hojaGrupo: $('#hoja-grupo'), formEditarGrupo: $('#form-editar-grupo'), nombreGrupo: $('#nombre-grupo'), coloresGrupo: $('#colores-grupo'),
   hoja: $('#hoja'), formAjustes: $('#form-ajustes'),
   ajusteNombre: $('#ajuste-nombre'), ajusteColores: $('#ajuste-colores'), ajusteMiNombre: $('#ajuste-mi-nombre'),
@@ -136,7 +138,7 @@ async function arrancar() {
   const hayNube = config && config.apiKey && config.projectId && config.appId;
   if (hayNube) {
     try {
-      const m = await import('./almacen-firebase.js?v=7'); // Con versión: hacen falta los grupos, las novedades, sacar a gente, cambiar el texto y las fotos.
+      const m = await import('./almacen-firebase.js?v=8'); // Con versión: hacen falta los grupos, las novedades, sacar a gente, cambiar el texto, las fotos y la sesión de los avisos.
       almacen = await m.crearAlmacenFirebase(config);
     } catch (e) {
       console.warn('No se pudo cargar Firebase; se usa el modo local.', e);
@@ -151,6 +153,8 @@ async function arrancar() {
     pintarCuenta();
     if (cambio) escucharVistos();
     if (cambio && raiz.dataset.vista === 'inicio') escucharMias();
+    /* Si este dispositivo tiene las notificaciones activadas para otra sesión, pasan a esta. */
+    if (cambio && almacen.modo === 'nube') avisos.seguir(almacen.sesion());
   });
 
   await almacen.iniciar();
@@ -685,6 +689,7 @@ function abrirLista(id, datos) {
 
   mostrarVistaDeLista();
   if (raiz.dataset.vista === 'lista' && window.matchMedia('(pointer: fine)').matches) el.campoCosa.focus();
+  avisos.quitarDeLista(id); // Lo que avisaban sus avisos ya se está viendo.
 }
 
 function cerrarLista() {
@@ -758,7 +763,69 @@ function pintarLista(l) {
   el.invitar.hidden = esDeDos(l);
   /* Las cosas llevan el avatar de quien las añadió: si cambia un nombre o color, se repintan. */
   [filas, filasMiembro, filasCandidata].forEach(m => m.forEach((li, cid) => { const c = cosasActuales.get(cid); if (c) actualizarFila(li, c); }));
+  pintarNotaAvisos();
 }
+
+/* ---------- Notificaciones ----------
+   Cuando alguien añade una cosa, la función de avisos de la app avisa a la demás gente de la lista en los dispositivos
+   donde activó las notificaciones (js/avisos.js). Quien llega por un enlace no pasa por los ajustes de la app, así
+   que la lista se lo ofrece aquí mismo mientras haya alguien más en ella: solo donde se puede (el dominio de la app,
+   en un navegador con avisos) y hasta que se activan o se dice «Ahora no». */
+
+let activandoAvisos = false;
+
+function pintarNotaAvisos() {
+  if (activandoAvisos) return; // Hasta que acabe, el botón dice lo que está haciendo.
+  const otros = lista && usuario ? (lista.uids || []).filter(u => u !== usuario.uid) : [];
+  const ver = otros.length > 0 && almacen.modo === 'nube' && avisos.estado() === 'apagados' && !avisos.dejadoParaLuego();
+  if (ver) {
+    /* En «Cosas con», la otra persona por su nombre. */
+    const otro = tipoDe(lista) === 'con' && otros.length === 1 ? limpiar(((lista.miembros || {})[otros[0]] || {}).nombre, 40) : '';
+    el.textoNotaAvisos.textContent = `¿Quieres que te avisemos cuando ${otro || 'alguien'} añada una cosa?`;
+  } else if (el.notaAvisos.contains(document.activeElement)) {
+    el.tituloLista.focus({ preventScroll: true }); // El foco no se queda en un botón que desaparece.
+  }
+  el.notaAvisos.hidden = !ver;
+}
+
+async function alActivarAvisos() {
+  if (activandoAvisos) return;
+  const sesion = almacen.sesion ? almacen.sesion() : null;
+  if (!sesion) { toast('No se pudieron activar las notificaciones.'); return; }
+  activandoAvisos = true;
+  el.activarAvisos.textContent = 'Activando…';
+  el.activarAvisos.setAttribute('aria-busy', 'true');
+  try {
+    /* Sin esperar nada antes: el permiso solo se pregunta mientras dura el toque (iPhone y iPad). */
+    if (await avisos.activar(sesion)) toast('Notificaciones activadas', { icono: true });
+    else if (avisos.estado() === 'bloqueados') toast('Sin permiso no te podemos avisar. Puedes darlo en los ajustes del móvil o del navegador.', { duracion: 4500 });
+  } catch (e) {
+    console.warn('Activar notificaciones', e);
+    toast('No se pudieron activar las notificaciones.');
+  } finally {
+    activandoAvisos = false;
+    el.activarAvisos.textContent = 'Sí, avísame';
+    el.activarAvisos.removeAttribute('aria-busy');
+    pintarNotaAvisos();
+  }
+}
+
+el.activarAvisos.addEventListener('click', alActivarAvisos);
+el.ahoraNoAvisos.addEventListener('click', () => {
+  avisos.dejarParaLuego();
+  pintarNotaAvisos();
+  toast('Puedes activarlas cuando quieras en los ajustes de la app.', { duracion: 4000 });
+});
+/* Al volver a la página, el permiso puede haber cambiado (en los ajustes del móvil) y los avisos de la lista abierta ya se ven. */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !lista) return;
+  pintarNotaAvisos();
+  avisos.quitarDeLista(listaId);
+});
+/* Activadas (o «Ahora no») en otra pestaña o en los ajustes de la app. */
+window.addEventListener('storage', ev => {
+  if (lista && (ev.key === null || ev.key === 'cosas:avisos' || ev.key === 'cosascon:avisos-ahora-no')) pintarNotaAvisos();
+});
 
 /* El grupo de una cosa, si existe (una cosa de un grupo borrado vuelve a estar suelta). */
 function grupoDe(c) {
