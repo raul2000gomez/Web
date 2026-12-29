@@ -613,6 +613,9 @@ body:not([data-pantalla="destinos"], [data-pantalla="lugares"]) .paginador { dis
 body.editando .btn-editar { visibility: hidden; }
 /* Carlo no quiere que se vean nunca: solo salen al entrar como propietario (#editar, o 5 toques en el distintivo) */
 body:not(.dueno) :is(.idioma, .btn-editar) { display: none; }
+#v-ord { position: fixed; inset: 0; z-index: 9999; background: #061a3d; overflow: hidden; }
+#v-ord iframe { position: absolute; left: 50%; top: 50%; width: 1440px; height: 810px; border: 0; }
+#v-ord p { position: absolute; left: 0; right: 0; bottom: 12vh; margin: 0; padding: 0 20px; text-align: center; font-size: 15px; color: #fff; }
 @media (max-width: 600px) { .btn-editar { order: 2; margin-left: 0; } }
 
 /* Capas «toca para editar»: un botón real encima de cada cosa editable */
@@ -983,10 +986,10 @@ body.editando .barra-edicion { display: flex; }
         <li><a id="ct-correo" href="mailto:parliamo@smconsigliere.com" data-zona>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
           <span>parliamo@smconsigliere.com</span></a></li>
-        <li><a id="ct-tg" href="#" data-aviso="aviso_tg" data-zona>
+        <li><a id="ct-tg" href="https://t.me/+34642793034" target="_blank" rel="noopener" data-zona>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 3.6 2.9 10.8c-.8.3-.8 1.4 0 1.7l4.6 1.6 1.8 5.4c.2.7 1.1.9 1.6.4l2.6-2.5 4.6 3.4c.6.4 1.4.1 1.6-.6L22.5 4.9c.2-.9-.6-1.6-1.3-1.3Z"/><path d="m7.6 14.1 10.2-6.9-7.4 8.2"/></svg>
           <span>Telegram</span></a></li>
-        <li><a id="ct-wa" href="#" data-aviso="aviso_wa" data-zona>
+        <li><a id="ct-wa" href="https://wa.me/34642793034" target="_blank" rel="noopener" data-zona>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 20.4 4.9 16A8.6 8.6 0 1 1 8.2 19.2Z"/><path d="M9 8.3c.2-.5.7-.6 1-.4l.9 1.6c.1.3 0 .6-.2.8l-.5.5c.5 1.1 1.4 2 2.5 2.5l.5-.5c.2-.2.5-.3.8-.2l1.6.9c.3.2.3.8-.1 1.1-.6.5-1.4.7-2.2.4A8 8 0 0 1 8.7 10.6c-.2-.8 0-1.7.3-2.3Z"/></svg>
           <span>WhatsApp</span></a></li>
         <li><a id="ct-tel" href="tel:+34642793034" data-zona>
@@ -1151,7 +1154,7 @@ const ejemplo = (sobreEs, sobreIt) => ({
 });
 
 const CONTENIDO_EJEMPLO = {
-  version: 5,
+  version: 6,
   marca: "SMCONSIGLIERE",
   portada: "SICILIAMEDIA",
   colorMarca: "azul",
@@ -1350,7 +1353,7 @@ const CONTENIDO_EJEMPLO = {
       "Questo testo lo modifichi tu dal tuo pannello, in spagnolo e in italiano, senza dipendere da nessuno."
     ]
   } },
-  contacto: { correo: "parliamo@smconsigliere.com", telefono: "+34 642 793 034", whatsapp: "+34 642 793 034", telegram: "smconsigliere" }
+  contacto: { correo: "parliamo@smconsigliere.com", telefono: "+34 642 793 034", whatsapp: "+34 642 793 034", telegram: "+34 642 793 034" }
 };
 const BLOQUES = ["photocall", "xperience"];   // orden de las secciones en la pantalla SMXPERIENCE
 const COLORES = ["azul", "plata", "negro"];   // colores posibles del nombre en la portada (el primero, por defecto)
@@ -1366,8 +1369,6 @@ const UI = {
     pubs_de: "Publicaciones de {v}", pub_ant: "Publicaciones anteriores", pub_sig: "Más publicaciones",
     pags: "Páginas de fotos", pag_n: "Página {n} de {v}", anadir_fotos: "Añadir fotos",
     pub_n: "Publicación {n}", v_ant: "Foto anterior", v_sig: "Foto siguiente",
-    aviso_tg: "En tu web real abrirá Telegram con este usuario: @{v}", aviso_wa: "En tu web real abrirá WhatsApp con este número: {v}",
-    aviso_tg_vacio: "Aquí irá tu Telegram", aviso_wa_vacio: "Aquí irá tu WhatsApp",
     /* Modo edición */
     editar: "Editar", modo_edicion: "Modo edición", toca: "Toca lo que quieras cambiar",
     restaurar: "Restaurar ejemplo", restaurar_corto: "Restaurar", salir: "Salir",
@@ -1419,10 +1420,10 @@ const UI = {
     f_max_pubs: "Solo caben 30 publicaciones: se han añadido las primeras {v}.",
     c_quitar_pub_t: "¿Quitar la publicación {v}?", c_quitar_pub_x: "Desaparecerá de este destino cuando pulses «Guardar».", c_quitar_pub_si: "Quitar",
     l_quitar_lugar: "Quitar este lugar", l_anadir_otro: "+ Añadir otro lugar", ay_max_lugares: "Ya hay 8 lugares, que es el máximo.",
-    l_correo: "Correo", l_telefono: "Teléfono", l_whatsapp: "WhatsApp", l_telegram: "Usuario de Telegram",
+    l_correo: "Correo", l_telefono: "Teléfono", l_whatsapp: "WhatsApp", l_telegram: "Telegram",
     ay_telefono: "Con el prefijo del país, por ejemplo +34 600 000 000.",
     ay_whatsapp: "Si lo dejas vacío, no sale el botón de WhatsApp.",
-    ay_telegram: "Sin la @, por ejemplo smconsigliere; si lo dejas vacío, no sale el botón.",
+    ay_telegram: "Teléfono con prefijo (+34…) o usuario sin la @; si lo dejas vacío, no sale el botón.",
     e_vacio_marca: "Escribe el nombre de tu marca.", e_vacio: "Escríbelo al menos en un idioma.",
     e_correo_vacio: "Escribe tu correo.", e_correo: "Revisa el correo: tiene que ser como parliamo@smconsigliere.com.",
     e_tel_vacio: "Escribe tu teléfono.", e_tel: "Revisa el número: solo cifras, espacios y el + del prefijo, por ejemplo +34 600 000 000.",
@@ -1441,8 +1442,6 @@ const UI = {
     pubs_de: "Pubblicazioni di {v}", pub_ant: "Pubblicazioni precedenti", pub_sig: "Altre pubblicazioni",
     pags: "Pagine di foto", pag_n: "Pagina {n} di {v}", anadir_fotos: "Aggiungi foto",
     pub_n: "Pubblicazione {n}", v_ant: "Foto precedente", v_sig: "Foto successiva",
-    aviso_tg: "Nel tuo sito reale si aprirà Telegram con questo utente: @{v}", aviso_wa: "Nel tuo sito reale si aprirà WhatsApp con questo numero: {v}",
-    aviso_tg_vacio: "Qui andrà il tuo Telegram", aviso_wa_vacio: "Qui andrà il tuo WhatsApp",
     editar: "Modifica", modo_edicion: "Modalità modifica", toca: "Tocca ciò che vuoi cambiare",
     restaurar: "Ripristina esempio", restaurar_corto: "Ripristina", salir: "Esci",
     acceso_titulo: "Accesso del proprietario",
@@ -1493,10 +1492,10 @@ const UI = {
     f_max_pubs: "Ci stanno solo 30 pubblicazioni: sono state aggiunte le prime {v}.",
     c_quitar_pub_t: "Togliere la pubblicazione {v}?", c_quitar_pub_x: "Sparirà da questa destinazione quando premi «Salva».", c_quitar_pub_si: "Togli",
     l_quitar_lugar: "Togli questo luogo", l_anadir_otro: "+ Aggiungi un altro luogo", ay_max_lugares: "Ci sono già 8 luoghi, il massimo.",
-    l_correo: "Email", l_telefono: "Telefono", l_whatsapp: "WhatsApp", l_telegram: "Utente Telegram",
+    l_correo: "Email", l_telefono: "Telefono", l_whatsapp: "WhatsApp", l_telegram: "Telegram",
     ay_telefono: "Con il prefisso internazionale, per esempio +34 600 000 000.",
     ay_whatsapp: "Se lo lasci vuoto, il pulsante di WhatsApp non appare.",
-    ay_telegram: "Senza la @, per esempio smconsigliere; se lo lasci vuoto, il pulsante non appare.",
+    ay_telegram: "Telefono con prefisso (+34…) o utente senza la @; se lo lasci vuoto, il pulsante non appare.",
     e_vacio_marca: "Scrivi il nome del tuo marchio.", e_vacio: "Scrivilo almeno in una lingua.",
     e_correo_vacio: "Scrivi la tua email.", e_correo: "Controlla l’email: deve essere come parliamo@smconsigliere.com.",
     e_tel_vacio: "Scrivi il tuo telefono.", e_tel: "Controlla il numero: solo cifre, spazi e il + del prefisso, per esempio +34 600 000 000.",
@@ -1652,7 +1651,14 @@ const ALMACEN = (() => {
    lo que se haya editado. Solo cambia las imágenes que seguían siendo las del ejemplo y añade los lugares nuevos. */
 const TARJETAS_V2 = new Set(["1515542622106-78bda8ba0e5b", "1793454879034-f49463fea64c", "1770323169830-703c8c80a758", "1602521715918-e50cc83f7326", "1587595431973-160d0d94add1", "1502602898657-3e91760cbb34", "1552057031-5071f53c5757", "1552824472-bc38819665be", "1763570108151-73d95529d23c", "1728042107033-76b13feac547", "1643107217687-c4ea0ebd39a5"].map(unsplash));
 /* Versión 3 → 4: nuevo reparto de las dos páginas (orden de Carlo), sin perder lo editado */
-function migrar(dato) {   // 4 → 5: Hablahispana y Sudamérica son dos módulos distintos; Baleares ya tiene fotos
+function migrar(dato) {   // 5 → 6: Telegram va con el teléfono, no con el usuario de ejemplo
+  const d = migrarV4(dato);
+  if (!d || typeof d !== "object" || d.version !== 5) return d;
+  const c = d.contacto && typeof d.contacto === "object" ? { ...d.contacto } : d.contacto;
+  if (c && c.telegram === "smconsigliere") c.telegram = CONTENIDO_EJEMPLO.contacto.telegram;
+  return { ...d, version: 6, contacto: c };
+}
+function migrarV4(dato) {   // 4 → 5: Hablahispana y Sudamérica son dos módulos distintos; Baleares ya tiene fotos
   const d = migrarV3(dato);
   if (!d || typeof d !== "object" || d.version !== 4) return d;
   const lista = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
@@ -1745,7 +1751,7 @@ function normalizar(dato) {
   };
   const c = obj(d.contacto);
   return {
-    version: 5,
+    version: 6,
     marca: txt(d.marca, "").replace(/\s+/g, " ").trim().slice(0, 40).trim() || E.marca,   // como el campo del panel: 40 caracteres
     portada: txt(d.portada, "").replace(/\s+/g, " ").trim().slice(0, 40).trim() || E.portada,
     colorMarca: COLORES.includes(d.colorMarca) ? d.colorMarca : E.colorMarca,
@@ -1911,6 +1917,8 @@ function pintarContacto() {
   const correo = $("#ct-correo"), tel = $("#ct-tel");
   correo.href = "mailto:" + c.correo; $("span", correo).textContent = correo.title = c.correo;
   tel.href = "tel:" + c.telefono.replace(/[^\d+]/g, ""); $("span", tel).textContent = tel.title = c.telefono;
+  $("#ct-wa").href = "https://wa.me/" + c.whatsapp.replace(/\D/g, "").replace(/^00/, "");
+  $("#ct-tg").href = "https://t.me/" + (telValido(c.telegram) ? "+" + c.telegram.replace(/\D/g, "").replace(/^00/, "") : usuarioTelegram(c.telegram));   // teléfono o usuario
   $("#ct-wa").parentElement.hidden = !c.whatsapp;
   $("#ct-tg").parentElement.hidden = !c.telegram;
 }
@@ -2300,12 +2308,6 @@ function avisar(texto, ms = 2600) {
   clearTimeout(avisoT);
   avisoT = setTimeout(() => aviso.classList.remove("ver-aviso"), ms);
 }
-/* Telegram y WhatsApp: en el prototipo no abren nada, solo lo explican */
-$$("[data-aviso]").forEach(a => a.addEventListener("click", e => {
-  e.preventDefault();
-  const c = contenido.contacto, v = a.dataset.aviso === "aviso_tg" ? c.telegram : c.whatsapp;
-  avisar(v ? tf(a.dataset.aviso, v) : t(a.dataset.aviso + "_vacio"), 3600);
-}));
 
 /* ---------- Portada: Trinacria y nombre, colocados sobre la imagen de fondo ----------
    La imagen de portada mide 1671 × 941 px, se escala con «cover» y va anclada a la derecha.
@@ -3153,13 +3155,13 @@ panelForm.addEventListener("input", e => {
   const par = el.name?.match(/^(.*)_(es|it)$/);    // en los campos dobles, escribir en uno basta
   if (par) quitarError(panelForm.elements.namedItem(`${par[1]}_${par[2] === "es" ? "it" : "es"}`));
 });
-const telValido = s => /^\+?[\d\s().-]+$/.test(s) && (n => n >= 6 && n <= 15)(s.replace(/\D/g, "").length);
-const usuarioTelegram = s => s.trim().replace(/^(https?:\/\/)?(www\.)?(t|telegram)\.me\//i, "").replace(/^@/, "");
+function telValido(s) { return /^\+?[\d\s().-]+$/.test(s) && (n => n >= 6 && n <= 15)(s.replace(/\D/g, "").length); }
+function usuarioTelegram(s) { return s.trim().replace(/^(https?:\/\/)?(www\.)?(t|telegram)\.me\//i, "").replace(/^@/, ""); }
 function errorContacto(nombre, v) {
   if (nombre === "correo") return !v ? "e_correo_vacio" : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "e_correo";
   if (nombre === "telefono") return !v ? "e_tel_vacio" : telValido(v) ? "" : "e_tel";
   if (nombre === "whatsapp") return !v || telValido(v) ? "" : "e_tel";
-  if (nombre === "telegram") { const u = usuarioTelegram(v); return !u || /^[A-Za-z0-9_]{5,32}$/.test(u) ? "" : "e_tg"; }
+  if (nombre === "telegram") { const u = usuarioTelegram(v); return !u || telValido(u) || /^[A-Za-z0-9_]{5,32}$/.test(u) ? "" : "e_tg"; }
   return "";
 }
 /* Validación amable: al salir de un campo del contacto ya se avisa si el formato no vale */
@@ -3382,7 +3384,24 @@ pintarPhotocall();
 pintarContacto();
 aplicarIdioma();
 new MutationObserver(() => { metricas = null; colocarMarca(); }).observe($(".marca-grande"), { childList: true, characterData: true, subtree: true });
+/* #ordenador: la web tal como se ve en un ordenador (1440 × 810), reducida para que quepa en cualquier pantalla */
+function vistaOrdenador() {
+  if (location.hash !== "#ordenador" || $("#v-ord")) return;
+  const caja = document.createElement("div"), marco = document.createElement("iframe"), nota = document.createElement("p");
+  caja.id = "v-ord"; marco.title = "Vista de ordenador"; marco.src = "index.html#inicio";
+  nota.textContent = "Vista de ordenador · gira el móvil para verla más grande";
+  caja.append(marco, nota); document.body.append(caja);
+  const medir = () => {
+    const e = Math.min(caja.clientWidth / 1440, caja.clientHeight / 810);
+    marco.style.transform = `translate(-50%, -50%) scale(${e})`;
+    nota.hidden = caja.clientWidth > caja.clientHeight;
+  };
+  medir(); addEventListener("resize", medir);
+}
+addEventListener("hashchange", () => location.hash === "#ordenador" ? vistaOrdenador() : $("#v-ord")?.remove());
+
 navegar();
+vistaOrdenador();
 mirarAcceso();
 cargarFotosGuardadas().catch(() => {});
 </script>
