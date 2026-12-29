@@ -339,7 +339,7 @@ main { position: relative; z-index: 1; }
 .ed-anadir-tarjeta:hover { border-style: solid; background: rgba(10, 37, 86, .7); }
 
 /* ---- 3. SMXPERIENCE (Photocall & Xperience) ----
-   Cada fila: la imagen que representa la sección y sus 3 fotos, todas sin texto encima ni debajo. El pie de cada
+   Cada fila: sus 3 fotos y, fija a la derecha, la imagen que representa la sección, todas sin texto encima ni debajo. El pie de cada
    foto no se ve escrito en ningún sitio (tampoco en el visor): es su nombre accesible («Ampliar: …»). */
 .pc-wrap {
   --pcl: clamp(0px, 4vw, 80px);   /* hueco a la izquierda (cinta); con el menú lateral, ninguno */
@@ -352,7 +352,7 @@ main { position: relative; z-index: 1; }
   flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
   gap: calc(var(--gy) * 2); padding-left: var(--pcl);
 }
-.bloque { display: grid; grid-template-columns: var(--pw) auto; column-gap: var(--sep); align-items: start; }
+.bloque { display: grid; grid-template-columns: auto var(--pw); column-gap: var(--sep); align-items: start; }
 .rep { width: var(--pw); }
 .fotos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, var(--pw)); gap: var(--gx); }
 .foto {
@@ -364,8 +364,8 @@ main { position: relative; z-index: 1; }
 .foto:hover { border-color: var(--marfil); transform: translateY(-2px); }
 .foto:hover img { transform: scale(1.035); }
 @media (min-width: 601px) and (min-height: 501px) { .pc-wrap { --pcl: 0px; } }
-/* Móvil vertical (y tableta vertical, estrecha con el menú lateral): cada sección en 2 × 2 (su imagen arriba a la
-   izquierda y sus 3 fotos); así las fotos salen bastante más grandes que en una fila de cuatro */
+/* Móvil vertical (y tableta vertical, estrecha con el menú lateral): cada sección en 2 × 2 (sus 3 fotos y su imagen abajo a la
+   derecha); así las fotos salen bastante más grandes que en una fila de cuatro */
 @media (max-width: 600px), (min-width: 601px) and (orientation: portrait) and (min-height: 501px) {
   .pc-wrap {
     --pw: min(
@@ -376,9 +376,8 @@ main { position: relative; z-index: 1; }
   }
   .bloque { grid-template-columns: auto; }
   .rep, .fotos { grid-area: 1 / 1; }
-  .rep { z-index: 1; justify-self: start; align-self: start; }
+  .rep { z-index: 1; justify-self: end; align-self: end; }
   .fotos { grid-template-columns: repeat(2, var(--pw)); gap: var(--gy) var(--gx); }
-  .fotos > li:first-child { grid-column: 2; }
 }
 
 /* ---- 4. Fichas de información ---- */
@@ -1152,7 +1151,7 @@ const ejemplo = (sobreEs, sobreIt) => ({
 });
 
 const CONTENIDO_EJEMPLO = {
-  version: 4,
+  version: 5,
   marca: "SMCONSIGLIERE",
   portada: "SICILIAMEDIA",
   colorMarca: "azul",
@@ -1222,15 +1221,14 @@ const CONTENIDO_EJEMPLO = {
         pub("1667179971021-8998ae155265", "Árboles muertos de Deadvlei, en Namibia", "Alberi morti di Deadvlei, in Namibia")
       ],
       textos: ejemplo("sobre África", "sull’Africa") },
-    { slug: "hablahispana", titulo: { es: "Sudamérica", it: "Sudamerica" },
-      imagen: modulo("sudamerica", "Sudamérica", "Sudamerica"),
+    { slug: "hablahispana", titulo: { es: "Hablahispana", it: "Hablahispana" },
+      imagen: modulo("hablahispana", "Hablahispana"),
       publicaciones: [
-        pub("1534943441045-1009d7cb0bb9", "Calle colonial de Cartagena de Indias", "Strada coloniale di Cartagena de Indias"),
-        pub("1618336174403-79bfae755448", "Glaciar Perito Moreno, en Argentina", "Il ghiacciaio Perito Moreno, in Argentina"),
-        pub("1533013404834-c196f079ca57", "Cielo reflejado en el Salar de Uyuni", "Il cielo riflesso nel Salar de Uyuni"),
-        pub("1723476068476-b19f5d0f647b", "Torres del Paine al amanecer, en Chile", "Le Torres del Paine all'alba, in Cile")
+        pub("1569691267984-b0e1211c253d", "Coche clásico en una calle de La Habana", "Auto d'epoca in una via dell'Avana"),
+        pub("1579116317002-fd0cedb52425", "Calle de colores en Guanajuato, México", "Via colorata a Guanajuato, in Messico"),
+        pub("1683420562050-a5dd6b733345", "Arco de Santa Catalina, en Antigua Guatemala", "L'Arco di Santa Catalina, ad Antigua Guatemala")
       ],
-      textos: ejemplo("sobre Sudamérica", "sul Sudamerica") },
+      textos: ejemplo("sobre Hablahispana", "su Hablahispana") },
     { slug: "espana", titulo: { es: "España", it: "Spagna" },
       imagen: modulo("espana", "España", "Spagna"),
       publicaciones: [
@@ -1313,8 +1311,20 @@ const CONTENIDO_EJEMPLO = {
       textos: ejemplo("sobre las Canarias", "sulle Canarie") },
     { slug: "baleares", nombre: { es: "Baleares", it: "Baleari" },
       imagen: modulo("baleares", "Baleares", "Baleari"),
-      publicaciones: [],
-      textos: ejemplo("sobre las Baleares", "sulle Baleari") }
+      publicaciones: [
+        pub("1592634214635-d4ae889d9621", "Barcas en aguas turquesas de Menorca", "Barche nelle acque turchesi di Minorca"),
+        pub("1678978926004-5243440ab143", "Catedral de Palma de Mallorca", "La cattedrale di Palma di Maiorca")
+      ],
+      textos: ejemplo("sobre las Baleares", "sulle Baleari") },
+    { slug: "sudamerica", nombre: { es: "Sudamérica", it: "Sudamerica" },
+      imagen: modulo("sudamerica", "Sudamérica", "Sudamerica"),
+      publicaciones: [
+        pub("1534943441045-1009d7cb0bb9", "Calle colonial de Cartagena de Indias", "Strada coloniale di Cartagena de Indias"),
+        pub("1618336174403-79bfae755448", "Glaciar Perito Moreno, en Argentina", "Il ghiacciaio Perito Moreno, in Argentina"),
+        pub("1533013404834-c196f079ca57", "Cielo reflejado en el Salar de Uyuni", "Il cielo riflesso nel Salar de Uyuni"),
+        pub("1723476068476-b19f5d0f647b", "Torres del Paine al amanecer, en Chile", "Le Torres del Paine all'alba, in Cile")
+      ],
+      textos: ejemplo("sobre Sudamérica", "sul Sudamerica") }
   ],
   photocall: { titulo: { es: "PHOTOCALL", it: "PHOTOCALL" },
     imagen: { foto: unsplash("1742991106935-eaec5df86ae1"), alt: { es: "Photocall: cabina de fotos con su letrero luminoso", it: "Photocall: cabina per foto con l’insegna luminosa" } },
@@ -1388,7 +1398,7 @@ const UI = {
     ay_lugar_nuevo: "Su ficha se crea sola con este nombre.",
     l_foto: "Foto", l_imagen: "Imagen",
     ay_fotos_formato: "Mejor en vertical, 9:16 (1080 × 1920) o 4:5 (1080 × 1350); si no, se recorta por el centro.",
-    ay_imagen: "La que representa la sección: va a la izquierda de sus tres fotos, sin texto.",
+    ay_imagen: "La que representa la sección: va a la derecha de sus tres fotos, sin texto.",
     l_pubs: "Publicaciones", ay_pubs: "Se ven en la ficha en este orden, en vertical, detrás de la plantilla; puedes elegir varias a la vez.",
     ay_pubs_tarjeta: "No salen en la tarjeta; si no hay ninguna, la ficha enseña la imagen de la tarjeta.",
     l_texto_pub: "Descripción (no se ve)", l_texto_pub_n: "Descripción de la publicación {n} en {v} (opcional)",
@@ -1462,7 +1472,7 @@ const UI = {
     ay_lugar_nuevo: "La sua scheda si crea da sola con questo nome.",
     l_foto: "Foto", l_imagen: "Immagine",
     ay_fotos_formato: "Meglio in verticale, 9:16 (1080 × 1920) o 4:5 (1080 × 1350); altrimenti si ritaglia al centro.",
-    ay_imagen: "Quella che rappresenta la sezione: va a sinistra delle sue tre foto, senza testo.",
+    ay_imagen: "Quella che rappresenta la sezione: va a destra delle sue tre foto, senza testo.",
     l_pubs: "Pubblicazioni", ay_pubs: "Si vedono nella scheda in questo ordine, in verticale, dopo il modello; puoi sceglierne diverse insieme.",
     ay_pubs_tarjeta: "Non escono nel riquadro; se non ce n’è nessuna, la scheda mostra l’immagine del riquadro.",
     l_texto_pub: "Descrizione (non visibile)", l_texto_pub_n: "Descrizione della pubblicazione {n} in {v} (facoltativa)",
@@ -1642,7 +1652,22 @@ const ALMACEN = (() => {
    lo que se haya editado. Solo cambia las imágenes que seguían siendo las del ejemplo y añade los lugares nuevos. */
 const TARJETAS_V2 = new Set(["1515542622106-78bda8ba0e5b", "1793454879034-f49463fea64c", "1770323169830-703c8c80a758", "1602521715918-e50cc83f7326", "1587595431973-160d0d94add1", "1502602898657-3e91760cbb34", "1552057031-5071f53c5757", "1552824472-bc38819665be", "1763570108151-73d95529d23c", "1728042107033-76b13feac547", "1643107217687-c4ea0ebd39a5"].map(unsplash));
 /* Versión 3 → 4: nuevo reparto de las dos páginas (orden de Carlo), sin perder lo editado */
-function migrar(dato) {
+function migrar(dato) {   // 4 → 5: Hablahispana y Sudamérica son dos módulos distintos; Baleares ya tiene fotos
+  const d = migrarV3(dato);
+  if (!d || typeof d !== "object" || d.version !== 4) return d;
+  const lista = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
+  const h = lista(d.destinos).find(x => x.slug === "hablahispana"), l = lista(d.lista).map(x => {
+    if (x.slug !== "baleares" || !Array.isArray(x.publicaciones) || x.publicaciones.length) return x;
+    const { publicaciones, ...resto } = x; return resto;
+  });
+  if (!l.some(x => x.slug === "sudamerica")) {
+    const i = l.findIndex(x => !CONTENIDO_EJEMPLO.lista.some(e => e.slug === x.slug));
+    const nueva = { ...(h || {}), slug: "sudamerica" }; if (nueva.titulo) nueva.nombre = nueva.titulo;
+    l.splice(i < 0 ? l.length : i, 0, nueva);
+  }
+  return { ...d, version: 5, destinos: lista(d.destinos).filter(x => x !== h), lista: l };
+}
+function migrarV3(dato) {
   const d = migrarV2(dato);
   if (!d || typeof d !== "object" || d.version !== 3) return d;
   const E = CONTENIDO_EJEMPLO, lista = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
@@ -1720,7 +1745,7 @@ function normalizar(dato) {
   };
   const c = obj(d.contacto);
   return {
-    version: 4,
+    version: 5,
     marca: txt(d.marca, "").replace(/\s+/g, " ").trim().slice(0, 40).trim() || E.marca,   // como el campo del panel: 40 caracteres
     portada: txt(d.portada, "").replace(/\s+/g, " ").trim().slice(0, 40).trim() || E.portada,
     colorMarca: COLORES.includes(d.colorMarca) ? d.colorMarca : E.colorMarca,
@@ -1866,17 +1891,17 @@ function pintarPhotocall() {
     const div = document.createElement("div");
     div.className = "bloque";
     div.innerHTML = `<h2 class="sr" data-seccion="${clave}"></h2>
-      <div class="rep">
-        <button type="button" class="foto" data-b="${clave}" data-f="imagen" data-zona>
-          <img ${atributosImg(b.imagen.foto, sizes)} width="400" height="500" alt="" data-ref="${esc(b.imagen.foto)}" decoding="async">
-        </button>${capa("imagen:" + clave)}
-      </div>
       <ul class="fotos">${b.fotos.map((f, j) => `
         <li>
           <button type="button" class="foto" data-b="${clave}" data-f="${j}" data-zona>
             <img ${atributosImg(f.foto, sizes)} width="400" height="500" alt="" data-ref="${esc(f.foto)}" decoding="async">
           </button>${capa(`foto:${clave}:${j}`)}</li>`).join("")}
-      </ul>`;
+      </ul>
+      <div class="rep">
+        <button type="button" class="foto" data-b="${clave}" data-f="imagen" data-zona>
+          <img ${atributosImg(b.imagen.foto, sizes)} width="400" height="500" alt="" data-ref="${esc(b.imagen.foto)}" decoding="async">
+        </button>${capa("imagen:" + clave)}
+      </div>`;
     return div;
   }));
 }
@@ -2211,7 +2236,7 @@ document.addEventListener("touchend", e => {
 const visor = $("#visor");
 let serie = null;      // lo que se está viendo: { tipo: "bloque" | "pubs", clave, i }
 function itemsSerie(s) {
-  if (s.tipo === "bloque") return contenido[s.clave] ? ["imagen", 0, 1, 2].map(f => fotoBloque(s.clave, f)) : [];
+  if (s.tipo === "bloque") return contenido[s.clave] ? [0, 1, 2, "imagen"].map(f => fotoBloque(s.clave, f)) : [];
   const f = fichaDe(s.clave); if (!f) return [];
   return fotosFicha(f).map((p, i) => ({ foto: p.foto, alt: altPub(p, f.nombre, i), pie: pieDe(p) || f.nombre[lang] }));
 }
@@ -2236,7 +2261,7 @@ document.addEventListener("click", e => {
   const btn = e.target.closest?.(".foto, .pub");
   if (!btn) return;
   const peq = btn.querySelector("img")?.currentSrc || "";
-  if (btn.classList.contains("foto")) abrirVisor({ tipo: "bloque", clave: btn.dataset.b, i: btn.dataset.f === "imagen" ? 0 : +btn.dataset.f + 1 }, peq);
+  if (btn.classList.contains("foto")) abrirVisor({ tipo: "bloque", clave: btn.dataset.b, i: btn.dataset.f === "imagen" ? 3 : +btn.dataset.f }, peq);
   else abrirVisor({ tipo: "pubs", clave: galeria.dataset.slug, i: +btn.dataset.i }, peq);
 });
 const pasarVisor = d => { if (!serie) return; serie.i += d; verFotoVisor(); };
