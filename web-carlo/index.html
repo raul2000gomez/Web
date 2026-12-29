@@ -1156,7 +1156,7 @@ const ejemplo = (sobreEs, sobreIt) => ({
 });
 
 const CONTENIDO_EJEMPLO = {
-  version: 6,
+  version: 7,
   marca: "SMCONSIGLIERE",
   portada: "SICILIAMEDIA",
   colorMarca: "azul",
@@ -1226,14 +1226,15 @@ const CONTENIDO_EJEMPLO = {
         pub("1667179971021-8998ae155265", "Árboles muertos de Deadvlei, en Namibia", "Alberi morti di Deadvlei, in Namibia")
       ],
       textos: ejemplo("sobre África", "sull’Africa") },
-    { slug: "hablahispana", titulo: { es: "Hablahispana", it: "Hablahispana" },
-      imagen: modulo("hablahispana", "Hablahispana"),
+    { slug: "sudamerica", titulo: { es: "Sudamérica", it: "Sudamerica" },
+      imagen: modulo("sudamerica", "Sudamérica", "Sudamerica"),
       publicaciones: [
-        pub("1569691267984-b0e1211c253d", "Coche clásico en una calle de La Habana", "Auto d'epoca in una via dell'Avana"),
-        pub("1579116317002-fd0cedb52425", "Calle de colores en Guanajuato, México", "Via colorata a Guanajuato, in Messico"),
-        pub("1683420562050-a5dd6b733345", "Arco de Santa Catalina, en Antigua Guatemala", "L'Arco di Santa Catalina, ad Antigua Guatemala")
+        pub("1534943441045-1009d7cb0bb9", "Calle colonial de Cartagena de Indias", "Strada coloniale di Cartagena de Indias"),
+        pub("1618336174403-79bfae755448", "Glaciar Perito Moreno, en Argentina", "Il ghiacciaio Perito Moreno, in Argentina"),
+        pub("1533013404834-c196f079ca57", "Cielo reflejado en el Salar de Uyuni", "Il cielo riflesso nel Salar de Uyuni"),
+        pub("1723476068476-b19f5d0f647b", "Torres del Paine al amanecer, en Chile", "Le Torres del Paine all'alba, in Cile")
       ],
-      textos: ejemplo("sobre Hablahispana", "su Hablahispana") },
+      textos: ejemplo("sobre Sudamérica", "sul Sudamerica") },
     { slug: "espana", titulo: { es: "España", it: "Spagna" },
       imagen: modulo("espana", "España", "Spagna"),
       publicaciones: [
@@ -1320,16 +1321,7 @@ const CONTENIDO_EJEMPLO = {
         pub("1592634214635-d4ae889d9621", "Barcas en aguas turquesas de Menorca", "Barche nelle acque turchesi di Minorca"),
         pub("1678978926004-5243440ab143", "Catedral de Palma de Mallorca", "La cattedrale di Palma di Maiorca")
       ],
-      textos: ejemplo("sobre las Baleares", "sulle Baleari") },
-    { slug: "sudamerica", nombre: { es: "Sudamérica", it: "Sudamerica" },
-      imagen: modulo("sudamerica", "Sudamérica", "Sudamerica"),
-      publicaciones: [
-        pub("1534943441045-1009d7cb0bb9", "Calle colonial de Cartagena de Indias", "Strada coloniale di Cartagena de Indias"),
-        pub("1618336174403-79bfae755448", "Glaciar Perito Moreno, en Argentina", "Il ghiacciaio Perito Moreno, in Argentina"),
-        pub("1533013404834-c196f079ca57", "Cielo reflejado en el Salar de Uyuni", "Il cielo riflesso nel Salar de Uyuni"),
-        pub("1723476068476-b19f5d0f647b", "Torres del Paine al amanecer, en Chile", "Le Torres del Paine all'alba, in Cile")
-      ],
-      textos: ejemplo("sobre Sudamérica", "sul Sudamerica") }
+      textos: ejemplo("sobre las Baleares", "sulle Baleari") }
   ],
   photocall: { titulo: { es: "PHOTOCALL", it: "PHOTOCALL" },
     imagen: { foto: unsplash("1742991106935-eaec5df86ae1"), alt: { es: "Photocall: cabina de fotos con su letrero luminoso", it: "Photocall: cabina per foto con l’insegna luminosa" } },
@@ -1653,7 +1645,15 @@ const ALMACEN = (() => {
    lo que se haya editado. Solo cambia las imágenes que seguían siendo las del ejemplo y añade los lugares nuevos. */
 const TARJETAS_V2 = new Set(["1515542622106-78bda8ba0e5b", "1793454879034-f49463fea64c", "1770323169830-703c8c80a758", "1602521715918-e50cc83f7326", "1587595431973-160d0d94add1", "1502602898657-3e91760cbb34", "1552057031-5071f53c5757", "1552824472-bc38819665be", "1763570108151-73d95529d23c", "1728042107033-76b13feac547", "1643107217687-c4ea0ebd39a5"].map(unsplash));
 /* Versión 3 → 4: nuevo reparto de las dos páginas (orden de Carlo), sin perder lo editado */
-function migrar(dato) {   // 5 → 6: Telegram va con el teléfono, no con el usuario de ejemplo
+function migrar(dato) {   // 6 → 7: sin Hablahispana; Sudamérica ocupa su sitio en la página 1
+  const d = migrarV5(dato);
+  if (!d || typeof d !== "object" || d.version !== 6) return d;
+  const lista = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object" && x.slug !== "hablahispana") : [];
+  const l = lista(d.lista), sud = l.find(x => x.slug === "sudamerica"), des = lista(d.destinos);
+  if (sud) des.push({ ...sud, titulo: sud.nombre || sud.titulo });
+  return { ...d, version: 7, destinos: des, lista: l.filter(x => x !== sud) };
+}
+function migrarV5(dato) {   // 5 → 6: Telegram va con el teléfono, no con el usuario de ejemplo
   const d = migrarV4(dato);
   if (!d || typeof d !== "object" || d.version !== 5) return d;
   const c = d.contacto && typeof d.contacto === "object" ? { ...d.contacto } : d.contacto;
@@ -1664,7 +1664,7 @@ function migrarV4(dato) {   // 4 → 5: Hablahispana y Sudamérica son dos módu
   const d = migrarV3(dato);
   if (!d || typeof d !== "object" || d.version !== 4) return d;
   const lista = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
-  const h = lista(d.destinos).find(x => x.slug === "hablahispana"), l = lista(d.lista).map(x => {
+  const h = [...lista(d.destinos), ...lista(d.lista)].find(x => x.slug === "hablahispana"), l = lista(d.lista).filter(x => x !== h).map(x => {
     if (x.slug !== "baleares" || !Array.isArray(x.publicaciones) || x.publicaciones.length) return x;
     const { publicaciones, ...resto } = x; return resto;
   });
@@ -1753,7 +1753,7 @@ function normalizar(dato) {
   };
   const c = obj(d.contacto);
   return {
-    version: 6,
+    version: 7,
     marca: txt(d.marca, "").replace(/\s+/g, " ").trim().slice(0, 40).trim() || E.marca,   // como el campo del panel: 40 caracteres
     portada: txt(d.portada, "").replace(/\s+/g, " ").trim().slice(0, 40).trim() || E.portada,
     colorMarca: COLORES.includes(d.colorMarca) ? d.colorMarca : E.colorMarca,
