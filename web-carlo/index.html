@@ -55,6 +55,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+:root { --fundido: .35s; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
 html { background: var(--azul-noche); }
@@ -96,7 +97,7 @@ img { display: block; }
   --fx: 1; --fy: .5; --dx: 0px;
   background-image: url("img/fondo-portada.jpg");
   background-image: image-set(url("img/fondo-portada.webp") type("image/webp"), url("img/fondo-portada.jpg") type("image/jpeg"));
-  opacity: 0; transition: opacity .5s ease;
+  background-color: transparent; opacity: 0; transition: opacity var(--fundido) ease; will-change: opacity;
 }
 body[data-pantalla="inicio"] .capa-portada { opacity: 1; }
 /* Vertical: la cinta carmesí solo asoma por el borde izquierdo */
@@ -114,8 +115,8 @@ body[data-pantalla="inicio"] .capa-portada { opacity: 1; }
   height: var(--top);
   display: flex; align-items: center; gap: clamp(12px, 3vw, 40px);
   padding: 0 var(--pad);
-  background: linear-gradient(to bottom, rgba(7, 26, 62, .55), rgba(7, 26, 62, 0));
 }
+.barra::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgba(7, 26, 62, .55), rgba(7, 26, 62, 0)); transition: opacity var(--fundido) ease; }
 .logo {
   font-family: var(--marca); font-weight: 500; font-size: 17px; letter-spacing: .16em;
   color: var(--marfil); text-decoration: none; text-shadow: var(--sombra-texto);
@@ -143,7 +144,7 @@ body[data-pantalla="inicio"] .capa-portada { opacity: 1; }
 .idioma button[aria-pressed="true"] { color: var(--marfil); border-color: var(--linea); }
 .idioma button:hover { color: var(--marfil); }
 body[data-pantalla="inicio"] .logo,
-body[data-pantalla="inicio"] .menu { visibility: hidden; }
+body[data-pantalla="inicio"] .menu { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--fundido) ease, visibility 0s var(--fundido); }
 /* Menú lateral (escritorio y tableta, no en la portada ni con poca altura): debajo del nombre, en la columna
    izquierda, con el mismo módulo que los accesos de la portada (cápsula con icono y nombre), uno encima de otro */
 @media (min-width: 601px) and (min-height: 501px) {
@@ -154,7 +155,7 @@ body[data-pantalla="inicio"] .menu { visibility: hidden; }
     display: flex; align-items: center; gap: 9px; width: var(--menuw);
     font-size: 13px; font-weight: 500; letter-spacing: .08em; color: var(--marfil);
     padding: 10px 18px; border: 1px solid var(--linea); border-radius: 999px;
-    background: rgba(10, 37, 86, .74); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    background: rgba(10, 37, 86, .78);
     box-shadow: 0 6px 18px rgba(4, 16, 40, .28);
     transition: background .2s, border-color .2s, color .2s;
   }
@@ -165,7 +166,7 @@ body[data-pantalla="inicio"] .menu { visibility: hidden; }
   .pantalla:not(.p-inicio) { padding-left: calc(var(--pad) + var(--izq)); }
   .dest-wrap, .lug-wrap { --left: 0px; }   /* la columna del menú ya deja libre la cinta */
 }
-body[data-pantalla="inicio"] .barra { background: none; }
+body[data-pantalla="inicio"] .barra::before { opacity: 0; }
 @media (max-height: 500px) { .logo { font-size: 15px; } .menu a { font-size: 12px; } }
 @media (max-width: 600px) {
   .barra { flex-wrap: wrap; align-content: center; row-gap: 2px; column-gap: 8px; }
@@ -175,7 +176,6 @@ body[data-pantalla="inicio"] .barra { background: none; }
   .menu::-webkit-scrollbar { display: none; }
   .menu ul { gap: 16px; }
   .menu a { font-size: 12px; }
-  body[data-pantalla="inicio"] .menu { display: none; }
 }
 
 /* ---------------- Pantallas ---------------- */
@@ -186,9 +186,12 @@ main { position: relative; z-index: 1; }
   display: flex; overflow: hidden;
 }
 .pantalla h1:focus { outline: none; }
-.pantalla.entra { animation: aparecer .25s ease both; }
-@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+/* Cambio de pantalla: un único fundido (contenido, menú y fondo a la vez). La pantalla que no se ve sigue montada
+   (invisible y sin foco), así sus imágenes no se vuelven a cargar al entrar y no hay parpadeos */
+.pantalla { opacity: 1; visibility: visible; transition: opacity var(--fundido) ease, visibility 0s; will-change: opacity; }
+.pantalla[hidden] { display: flex !important; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--fundido) ease, visibility 0s var(--fundido); }
+.pantalla[hidden] * { pointer-events: none; }
+.logo, .menu, .paginador { transition: opacity var(--fundido) ease, visibility 0s; }
 
 /* ---- 1. Portada: Trinacria en bajorrelieve + SMCONSIGLIERE + 3 accesos ----
    Como en el boceto de Carlo (imagen 1671 × 941): Trinacria en x 92–580, y 224–668 y el nombre
@@ -243,7 +246,7 @@ main { position: relative; z-index: 1; }
   display: flex; align-items: center; gap: 9px; width: 100%;
   font-family: var(--marca); font-size: 14px; font-weight: 500; letter-spacing: .08em; text-decoration: none; white-space: nowrap;
   padding: 10px 20px; border: 1px solid var(--linea); border-radius: 999px;
-  background: rgba(10, 37, 86, .62); backdrop-filter: blur(4px);
+  background: rgba(10, 37, 86, .68);
   transition: background .2s, border-color .2s;
 }
 .accesos a:hover { background: rgba(247, 244, 236, .12); border-color: var(--marfil); }
@@ -472,7 +475,7 @@ body.editando .galeria .no-ed { display: none; }
   display: inline-flex; align-items: center; gap: 9px; max-width: 100%;
   font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap;
   padding: 9px 16px; border: 1px solid var(--linea); border-radius: 999px;
-  background: rgba(10, 37, 86, .62); backdrop-filter: blur(4px);
+  background: rgba(10, 37, 86, .68);
   transition: background .2s, border-color .2s;
 }
 .contacto a:hover { background: rgba(247, 244, 236, .12); border-color: var(--marfil); }
@@ -529,7 +532,7 @@ button.flecha { padding: 0; border: 0; background: none; color: inherit; font: i
 .flecha svg { position: relative; width: 16px; height: 16px; }
 .flecha:hover::before { background: rgba(247, 244, 236, .12); border-color: var(--marfil); }
 a.flecha:not([href]) { opacity: .28; pointer-events: none; }
-body:not([data-pantalla="destinos"], [data-pantalla="lugares"]) .paginador { display: none; }
+body:not([data-pantalla="destinos"], [data-pantalla="lugares"]) .paginador { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--fundido) ease, visibility 0s var(--fundido); }
 
 .distintivo {
   position: fixed; left: var(--pad); bottom: calc((var(--bot) - var(--edh) - 22px) / 2 + var(--edh)); z-index: 10; margin: 0;
@@ -871,8 +874,7 @@ body.editando .barra-edicion { display: flex; }
 .ed-pubs-vacio { grid-column: 1 / -1; margin: 0; padding: 14px; text-align: center; font: 500 14px/1.4 var(--sans); border: 2px dashed rgba(10, 37, 86, .3); border-radius: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
   .tarjeta:hover .marco img, .foto:hover img, .pub:hover img { transform: none; }
 }
 </style>
@@ -910,7 +912,7 @@ body.editando .barra-edicion { display: flex; }
   <!-- 1 · Portada -->
   <section class="pantalla p-inicio" id="p-inicio" aria-labelledby="t-inicio" data-color="azul">
     <!-- Trinacria en bajorrelieve sobre el azul (capa de luces y sombras, sin texto) -->
-    <picture aria-hidden="true"><source srcset="img/trinacria.webp" type="image/webp"><img class="trinacria" src="img/trinacria.png" alt="" width="488" height="444" decoding="async" draggable="false"></picture>
+    <picture aria-hidden="true"><source srcset="img/trinacria.webp" type="image/webp"><img class="trinacria" src="img/trinacria.png" alt="" width="488" height="444" decoding="sync" draggable="false"></picture>
     <h1 class="marca-grande" id="t-inicio" tabindex="-1"><span class="marca-txt">SICILIAMEDIA</span><button type="button" class="ed-capa" data-editar="marca"><span class="ed-chapa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m13.5 6.5 3 3"/></svg></span></button></h1>
     <nav class="accesos" aria-label="Sezioni" data-t-aria="secciones">
       <ul>
@@ -2157,7 +2159,12 @@ function mostrar(ruta) {
   rutaActual = ruta;
   const id = ruta.startsWith("info") ? "info" : ruta;
   if (id === "info") { pagina = 0; pintarFicha(ruta); }   // al entrar en una ficha, sus fotos desde la primera página
-  $$(".pantalla").forEach(s => { s.hidden = s.id !== "p-" + id; });
+  $$(".pantalla").forEach(s => {
+    const fuera = s.id !== "p-" + id;
+    if (fuera && !s.hidden) s.style.setProperty("--bot", getComputedStyle(s).getPropertyValue("--bot"));   // la que sale no se recoloca mientras se funde
+    if (!fuera) s.style.removeProperty("--bot");
+    s.hidden = fuera;
+  });
   document.body.dataset.pantalla = ruta.startsWith("info") ? "info" : ruta;
 
   const seccion = ruta === "info" ? "info" : ruta.startsWith("info-") || ruta === "lugares" ? "destinos" : ruta;   // «Más destinos» es parte de SICILIAMEDIA
@@ -2186,18 +2193,7 @@ function navegar() {
   if (ruta === rutaActual) return;
   if (primeraVez) { primeraVez = false; mostrar(ruta); return; }
   const enfocar = () => $(".pantalla:not([hidden]) h1")?.focus({ preventScroll: true });
-  if (sinMovimiento.matches) { mostrar(ruta); enfocar(); return; }
-  // Transición suave entre pantallas; con la pestaña oculta no se intenta (el navegador la cancelaría)
-  if (document.startViewTransition && !document.hidden) {
-    const vt = document.startViewTransition(() => mostrar(ruta));
-    vt.ready.catch(() => {});            // transición saltada o cancelada: la pantalla ya está cambiada igualmente
-    vt.finished.then(enfocar, enfocar);
-  } else {
-    mostrar(ruta);
-    const s = $(".pantalla:not([hidden])");
-    s.classList.remove("entra"); void s.offsetWidth; s.classList.add("entra");
-    enfocar();
-  }
+  mostrar(ruta); enfocar();   // el fundido lo hace el CSS (.pantalla)
 }
 addEventListener("hashchange", navegar);
 
