@@ -1,4 +1,4 @@
-const {chromium,devices}=require("playwright");const {execSync}=require("child_process");const B=process.env.B||"http://localhost:8099",CL=process.env.CL||"prueba-1",D="/home/user/pr/";
+const {chromium,devices}=require("playwright");const {execSync}=require("child_process");const B=process.env.B||"http://localhost:8099",CL=process.env.CL||"prueba-1",D="/tmp/claude-0/s/911752570579/scratchpad/prueba/";
 let ok=0,mal=0;const v=(n,c)=>{c?ok++:mal++;console.log(c?"ok  ":"MAL ",n)};
 (async()=>{
  const b=await chromium.launch();const cx=await b.newContext({...devices["iPhone 13"]});const p=await cx.newPage();const er=[];p.on("pageerror",e=>er.push(e.message));p.on("dialog",d=>d.accept());
@@ -12,7 +12,7 @@ let ok=0,mal=0;const v=(n,c)=>{c?ok++:mal++;console.log(c?"ok  ":"MAL ",n)};
  await p.goto(B+"/panel/");await p.waitForSelector("#entrar:not([hidden])");await p.screenshot({path:D+"1.png"});
  await p.fill("#clave","mala");await p.click("#entrar .btn");await p.waitForFunction(()=>document.querySelector("#error").textContent);v("clave mala avisa",/no es correcta/.test(await p.textContent("#error")));
  await p.fill("#clave",CL);await p.click("#entrar .btn");await p.waitForSelector("#inicio:not([hidden])");await p.waitForTimeout(400);
- v("18 apartados",await p.locator(".lista button").count()==18);await p.screenshot({path:D+"2.png"});
+ v("16 apartados",await p.locator(".lista button").count()==16);await p.screenshot({path:D+"2.png"});
  await p.click(".lista button:has-text('Sicilia')");await p.waitForSelector("#apartado:not([hidden])");
  await p.setInputFiles("#archivos",[D+"v.jpg",D+"h.jpg",D+"mala.jpg",D+"x.jpg"]);await p.waitForFunction(()=>/subidas/.test(document.querySelector("#estado").textContent),null,{timeout:60000});
  const e=await p.textContent("#estado");console.log("   ",e);v("3 subidas y avisa de la mala",/^3 fotos/.test(e)&&/mala\.jpg/.test(e));v("3 en rejilla",await p.locator("#fotos img").count()==3);
@@ -25,11 +25,11 @@ let ok=0,mal=0;const v=(n,c)=>{c?ok++:mal++;console.log(c?"ok  ":"MAL ",n)};
  await w.click("#visor-sig");await w.waitForTimeout(500);v("visor: vertical entera",Math.abs(await w.$eval("#visor-img",x=>{const r=x.getBoundingClientRect();return r.width/r.height})-.625)<.03);
  v("sin botón ni enlace al panel",!/href="[^"]*panel/.test(await w.content())&&!(await w.locator("text=/subir|panel/i").filter({visible:true}).count()));
  // Xperience
- await p.click("#volver");await p.click(".lista button:has-text('Photocall') >> nth=0");await p.waitForTimeout(200);await p.setInputFiles("#archivos",[D+"v.jpg",D+"h.jpg",D+"x.jpg",D+"v.jpg"]);await p.waitForFunction(()=>/subidas/.test(document.querySelector("#estado").textContent),null,{timeout:60000});v("photocall: 3 y avisa de la que sobra",/Una no cabía/.test(await p.textContent("#estado"))&&await p.isDisabled("#subir"));
- await p.click("#volver");await p.click(".lista button:has-text('Xperience · imagen fija')");await p.waitForTimeout(200);for(const f of ["x","h"]){await p.setInputFiles("#archivos",D+f+".jpg");await p.waitForFunction(()=>/subida/.test(document.querySelector("#estado").textContent),null,{timeout:30000});await p.waitForTimeout(300)}v("fija: sustituye",await p.locator("#fotos img").count()==1);
- await w.goto(B+"/#photocall");await w.reload();await w.waitForFunction(()=>document.querySelectorAll("#pc-wrap img[data-ref^='fotos/']").length==4);v("web: SMXPERIENCE",true);await w.waitForTimeout(700);await w.screenshot({path:D+"6.png"});
+ await p.click("#volver");await p.click(".lista button:has-text('SMX Photocall')");await p.waitForTimeout(200);await p.setInputFiles("#archivos",[D+"v.jpg",D+"h.jpg",D+"x.jpg",D+"v.jpg"]);await p.waitForFunction(()=>/subidas/.test(document.querySelector("#estado").textContent),null,{timeout:60000});v("photocall: 4",await p.locator("#fotos img").count()==4);await p.waitForTimeout(500);await p.screenshot({path:D+"7.png",fullPage:true});
+ await w.goto(B+"/#photocall");await w.reload();await w.waitForFunction(()=>document.querySelectorAll("#pc-wrap img[data-ref^='fotos/']").length==3);v("web: 3 propias en SMXPERIENCE",true);await w.waitForTimeout(700);await w.screenshot({path:D+"6.png"});
+ await w.click('.carpeta[data-b="photocall"]');await w.waitForTimeout(600);v("carpeta: plantilla + 4",await w.locator("#galeria .pub").count()==5);
  // borrar todo
- for(const s of ["sicilia","photocall","xperience-fija"]){await p.goto(B+"/panel/#"+s);await p.reload();await p.waitForSelector("#fotos img");let n;while((n=await p.locator("#fotos img").count())>0){const q=p.locator("#fotos .quitar").first();await q.click();v("pide confirmar",await p.locator("#fotos img").count()==n);await q.click();await p.waitForFunction(n=>document.querySelectorAll("#fotos img").length==n-1,n)}}
+ for(const s of ["sicilia","photocall"]){await p.goto(B+"/panel/#"+s);await p.reload();await p.waitForSelector("#fotos img");let n;while((n=await p.locator("#fotos img").count())>0){const q=p.locator("#fotos .quitar").first();await q.click();v("pide confirmar",await p.locator("#fotos img").count()==n);await q.click();await p.waitForFunction(n=>document.querySelectorAll("#fotos img").length==n-1,n)}}
  v("estado vacío",(await (await A.get(B+"/api/fotos")).text())=="{}");if(!process.env.B)v("archivo borrado",(await A.get(B+`/fotos/${i0[0]}.jpg`)).status()==404);else v("archivo borrado",(await A.get(B+`/fotos/${i0[0]}.jpg?${Date.now()}`)).status()==404);
  await w.goto(B+"/#info-sicilia");await w.reload();await w.waitForTimeout(1200);v("vuelven las de ejemplo",await w.locator("#galeria img[data-ref*='unsplash']").count()==8);
  const g=await cx.newPage();await g.goto(B+"/#ordenador");await g.waitForTimeout(1200);v("#ordenador sigue",await g.locator("#v-ord iframe").count()==1);
