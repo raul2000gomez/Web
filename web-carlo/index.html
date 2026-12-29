@@ -1156,7 +1156,7 @@ const ejemplo = (sobreEs, sobreIt) => ({
 });
 
 const CONTENIDO_EJEMPLO = {
-  version: 7,
+  version: 8,
   marca: "SMCONSIGLIERE",
   portada: "SICILIAMEDIA",
   colorMarca: "azul",
@@ -1226,15 +1226,15 @@ const CONTENIDO_EJEMPLO = {
         pub("1667179971021-8998ae155265", "Árboles muertos de Deadvlei, en Namibia", "Alberi morti di Deadvlei, in Namibia")
       ],
       textos: ejemplo("sobre África", "sull’Africa") },
-    { slug: "sudamerica", titulo: { es: "Sudamérica", it: "Sudamerica" },
-      imagen: modulo("sudamerica", "Sudamérica", "Sudamerica"),
+    { slug: "hablahispana", titulo: { es: "Hablahispana", it: "Hablahispana" },
+      imagen: modulo("hablahispana", "Hablahispana"),
       publicaciones: [
         pub("1534943441045-1009d7cb0bb9", "Calle colonial de Cartagena de Indias", "Strada coloniale di Cartagena de Indias"),
         pub("1618336174403-79bfae755448", "Glaciar Perito Moreno, en Argentina", "Il ghiacciaio Perito Moreno, in Argentina"),
         pub("1533013404834-c196f079ca57", "Cielo reflejado en el Salar de Uyuni", "Il cielo riflesso nel Salar de Uyuni"),
         pub("1723476068476-b19f5d0f647b", "Torres del Paine al amanecer, en Chile", "Le Torres del Paine all'alba, in Cile")
       ],
-      textos: ejemplo("sobre Sudamérica", "sul Sudamerica") },
+      textos: ejemplo("sobre Hablahispana", "su Hablahispana") },
     { slug: "espana", titulo: { es: "España", it: "Spagna" },
       imagen: modulo("espana", "España", "Spagna"),
       publicaciones: [
@@ -1645,7 +1645,19 @@ const ALMACEN = (() => {
    lo que se haya editado. Solo cambia las imágenes que seguían siendo las del ejemplo y añade los lugares nuevos. */
 const TARJETAS_V2 = new Set(["1515542622106-78bda8ba0e5b", "1793454879034-f49463fea64c", "1770323169830-703c8c80a758", "1602521715918-e50cc83f7326", "1587595431973-160d0d94add1", "1502602898657-3e91760cbb34", "1552057031-5071f53c5757", "1552824472-bc38819665be", "1763570108151-73d95529d23c", "1728042107033-76b13feac547", "1643107217687-c4ea0ebd39a5"].map(unsplash));
 /* Versión 3 → 4: nuevo reparto de las dos páginas (orden de Carlo), sin perder lo editado */
-function migrar(dato) {   // 6 → 7: sin Hablahispana; Sudamérica ocupa su sitio en la página 1
+function migrar(dato) {   // 7 → 8: el módulo de Sudamérica pasa a llamarse Hablahispana, en el mismo sitio
+  const d = migrarV6(dato);
+  if (!d || typeof d !== "object" || d.version !== 7) return d;
+  return { ...d, version: 8, destinos: (Array.isArray(d.destinos) ? d.destinos : []).map(x => {
+    if (!x || x.slug !== "sudamerica") return x;
+    const n = { ...x, slug: "hablahispana" };   // lo que seguía como en el ejemplo se borra y toma el valor nuevo
+    if (n.titulo && n.titulo.es === "Sudamérica") delete n.titulo;
+    if (n.imagen && /modulo-sudamerica\.webp$/.test(n.imagen.foto)) delete n.imagen;
+    if (n.textos && /información sobre Sudamérica:/.test(JSON.stringify(n.textos.es || ""))) delete n.textos;
+    return n;
+  }) };
+}
+function migrarV6(dato) {   // 6 → 7: sin Hablahispana; Sudamérica ocupa su sitio en la página 1
   const d = migrarV5(dato);
   if (!d || typeof d !== "object" || d.version !== 6) return d;
   const lista = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object" && x.slug !== "hablahispana") : [];
@@ -1753,7 +1765,7 @@ function normalizar(dato) {
   };
   const c = obj(d.contacto);
   return {
-    version: 7,
+    version: 8,
     marca: txt(d.marca, "").replace(/\s+/g, " ").trim().slice(0, 40).trim() || E.marca,   // como el campo del panel: 40 caracteres
     portada: txt(d.portada, "").replace(/\s+/g, " ").trim().slice(0, 40).trim() || E.portada,
     colorMarca: COLORES.includes(d.colorMarca) ? d.colorMarca : E.colorMarca,
