@@ -264,6 +264,7 @@ main { position: relative; z-index: 1; }
    --fila: separación entre filas (como la de las columnas, sin pasarse en pantallas bajas).
    --aire: algo de aire arriba y abajo de la rejilla. */
 .dest-wrap, .lug-wrap {
+  --ra: .5628;   /* módulos de Carlo ENTEROS, en vertical (941 × 1672), sin recortar */
   --fila: min(var(--gx), calc(var(--gy) * 2));
   --aire: clamp(24px, 5vh, 56px);
   flex: 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center;
@@ -271,7 +272,7 @@ main { position: relative; z-index: 1; }
 }
 .dest-wrap {
   --cw: min(
-    calc((var(--vh) - var(--top) - var(--bot) - var(--fila) - var(--aire)) / 2 * .8),
+    calc((var(--vh) - var(--top) - var(--bot) - var(--fila) - var(--aire)) / 2 * var(--ra)),
     calc((100vw - 2 * var(--pad) - var(--izq) - var(--left) - 2 * var(--gx)) / 3)
   );
 }
@@ -281,7 +282,7 @@ main { position: relative; z-index: 1; }
 }
 .tarjeta { display: block; text-decoration: none; border-radius: 4px; }
 .marco {
-  position: relative; display: block; width: var(--cw); aspect-ratio: 4 / 5;
+  position: relative; display: block; width: var(--cw); aspect-ratio: var(--ra);
   border: 1px solid var(--linea); border-radius: 4px; overflow: hidden;
   background: rgba(10, 37, 86, .35);
   box-shadow: 0 14px 34px rgba(4, 16, 40, .35);
@@ -308,35 +309,34 @@ main { position: relative; z-index: 1; }
 .tarjeta:focus-visible { outline-offset: 5px; }
 @media (max-width: 900px), (max-height: 500px) { .ver { font-size: 11.5px; letter-spacing: .1em; padding: 26px 6px 9px; } }
 
-/* Tableta vertical: sin el hueco de la cinta; con el menú a la izquierda queda estrecho para 3 columnas,
-   así que va en 2 × 3 (tarjetas casi del mismo tamaño que en 3 × 2 sin menú) */
+/* Tableta vertical y móvil: también 3 × 2, el orden que marcó Carlo */
 @media (min-width: 601px) and (orientation: portrait) {
   .dest-wrap, .lug-wrap { --left: 0px; }
   .dest-wrap {
     --cw: min(
-      calc((var(--vh) - var(--top) - var(--bot) - 2 * var(--fila) - var(--aire)) / 3 * .8),
-      calc((100vw - 2 * var(--pad) - var(--izq) - var(--gx)) / 2)
+      calc((var(--vh) - var(--top) - var(--bot) - var(--fila) - var(--aire)) / 2 * var(--ra)),
+      calc((100vw - 2 * var(--pad) - var(--izq) - 2 * var(--gx)) / 3)
     );
   }
-  .dest-wrap .rejilla { grid-template-columns: repeat(2, var(--cw)); }
+  .dest-wrap .rejilla { grid-template-columns: repeat(3, var(--cw)); }
 }
-/* Móvil: 2 × 3 */
+/* Móvil: 3 × 2 */
 @media (max-width: 600px) {
   .dest-wrap, .lug-wrap { padding-left: 0; }
   .dest-wrap {
     --cw: min(
-      calc((var(--vh) - var(--top) - var(--bot) - 2 * var(--fila) - var(--aire)) / 3 * .8),
-      calc((100vw - 2 * var(--pad) - var(--gx)) / 2)
+      calc((var(--vh) - var(--top) - var(--bot) - var(--fila) - var(--aire)) / 2 * var(--ra)),
+      calc((100vw - 2 * var(--pad) - 2 * var(--gx)) / 3)
     );
   }
-  .rejilla { grid-template-columns: repeat(2, var(--cw)); }
+  .rejilla { grid-template-columns: repeat(3, var(--cw)); }
 }
 
 /* Más destinos: de 1 a 8 tarjetas (y la de «+ Añadir lugar» en el modo edición). ajustarLugares() elige las
    columnas que dejan las tarjetas más grandes y fija --cw; nunca pasan del tamaño de las de la pantalla 2 (--cwmax). */
 .lug-wrap {
   --cwmax: min(
-    calc((var(--vh) - var(--top) - var(--bot) - var(--fila) - var(--aire)) / 2 * .8),
+    calc((var(--vh) - var(--top) - var(--bot) - var(--fila) - var(--aire)) / 2 * var(--ra)),
     calc((100vw - 2 * var(--pad) - var(--izq) - var(--left) - 2 * var(--gx)) / 3)
   );
   --cw: var(--cwmax);
@@ -345,18 +345,27 @@ main { position: relative; z-index: 1; }
 @media (min-width: 601px) and (orientation: portrait) {
   .lug-wrap {
     --cwmax: min(
-      calc((var(--vh) - var(--top) - var(--bot) - 2 * var(--fila) - var(--aire)) / 3 * .8),
-      calc((100vw - 2 * var(--pad) - var(--izq) - var(--gx)) / 2)
+      calc((var(--vh) - var(--top) - var(--bot) - var(--fila) - var(--aire)) / 2 * var(--ra)),
+      calc((100vw - 2 * var(--pad) - var(--izq) - 2 * var(--gx)) / 3)
     );
   }
 }
 @media (max-width: 600px) {
   .lug-wrap {
     --cwmax: min(
-      calc((var(--vh) - var(--top) - var(--bot) - 2 * var(--fila) - var(--aire)) / 3 * .8),
-      calc((100vw - 2 * var(--pad) - var(--gx)) / 2)
+      calc((var(--vh) - var(--top) - var(--bot) - var(--fila) - var(--aire)) / 2 * var(--ra)),
+      calc((100vw - 2 * var(--pad) - 2 * var(--gx)) / 3)
     );
   }
+}
+/* Móvil apaisado: una sola fila, para que los módulos enteros se vean grandes */
+@media (max-height: 500px) and (orientation: landscape) {
+  .dest-wrap, .lug-wrap {
+    --cw1: min(calc((var(--vh) - var(--top) - var(--bot) - var(--aire)) * var(--ra)), calc((100vw - 2 * var(--pad) - var(--izq) - var(--left) - 5 * var(--gx)) / 6));
+    --cwmax: var(--cw1);
+  }
+  .dest-wrap { --cw: var(--cw1); }
+  .dest-wrap .rejilla { grid-template-columns: repeat(6, var(--cw)); }
 }
 .lug-medida { position: absolute; top: 0; left: 0; width: var(--cwmax); height: 0; visibility: hidden; pointer-events: none; }
 .rejilla-lugares { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--fila) var(--gx); width: var(--anchoLug, auto); }
@@ -373,7 +382,7 @@ main { position: relative; z-index: 1; }
 /* «+ Añadir lugar» (modo edición): una tarjeta más, con borde discontinuo */
 .ed-anadir-tarjeta {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  width: var(--cw); aspect-ratio: 4 / 5; padding: 10px; cursor: pointer; text-align: center;
+  width: var(--cw); aspect-ratio: var(--ra, .8); padding: 10px; cursor: pointer; text-align: center;
   font: 600 clamp(11.5px, calc(var(--cw) * .055), 14px)/1.3 var(--sans); letter-spacing: .04em; color: var(--marfil);
   background: rgba(10, 37, 86, .45); border: 1.5px dashed rgba(247, 244, 236, .85); border-radius: 6px;
   transition: background .2s, border-color .2s;
@@ -469,6 +478,7 @@ main { position: relative; z-index: 1; }
   border: 1px solid var(--linea); border-radius: 3px; overflow: hidden; background: rgba(10, 37, 86, .35);
   box-shadow: 0 14px 34px rgba(4, 16, 40, .35);
 }
+.pub-portada { aspect-ratio: .5628; }   /* módulo entero, en vertical */
 .pub { cursor: zoom-in; color: inherit; font: inherit; transition: border-color .3s, transform .3s; }
 .pub img, .pub-portada img { width: 100%; height: 100%; object-fit: cover; }
 .pub img { transition: transform .6s ease; }
@@ -1847,7 +1857,7 @@ function tarjetaHTML(slug, imagen, capaObj, sizes) {
   return `
       <a class="tarjeta" href="#info-${slug}" aria-labelledby="tn-${slug}" data-zona>
         <span class="marco">
-          ${foto ? `<img ${atributosImg(foto, sizes)} width="400" height="500"
+          ${foto ? `<img ${atributosImg(foto, sizes)} width="720" height="1280"
             alt="" data-tarjeta="${slug}" data-ref="${esc(foto)}" fetchpriority="high" decoding="async">`
             : `<span class="marco-vacio" aria-hidden="true">${PIN}<span data-nombre="${slug}"></span></span>`}
           <span class="ver" id="tn-${slug}" data-nombre="${slug}"></span>
@@ -1889,7 +1899,7 @@ function ajustarLugares() {
   let mejor = { cw: 0, cols: 1, filas: 99 };
   for (let cols = 1; cols <= Math.max(1, n); cols++) {
     const filas = Math.ceil(Math.max(1, n) / cols);
-    const cw = Math.floor(Math.min((W - (cols - 1) * gx) / cols, (H - (filas - 1) * gy) / filas * .8, tope));
+    const cw = Math.floor(Math.min((W - (cols - 1) * gx) / cols, (H - (filas - 1) * gy) / filas * .5628, tope));
     // A igual tamaño, menos filas (p. ej. dos tarjetas una al lado de la otra, no una encima de otra)
     if (cw > mejor.cw + .5 || (cw >= mejor.cw - .5 && filas < mejor.filas)) mejor = { cw, cols, filas };
   }
@@ -2092,12 +2102,14 @@ function ajustarGaleria() {
     if (normal) r.w = Math.min(r.w, normal.w);
   }
   if (!r) r = { w: 48, cols: 1, filas: 1, k: 1 };   // caja diminuta: no debería pasar
+  const prop = !n && !modoEdicion ? .5628 : .8;   // sin fotos se ve el módulo entero (9:16)
+  if (prop !== .8) r.w = Math.floor(r.w / .8 * prop);
   porPagina = n ? r.k : 1;
   const filas = n ? Math.min(r.filas, Math.ceil(n / r.cols)) : 1;
   const galw = r.cols * r.w + (r.cols - 1) * g + 1;   // +1: que el redondeo no pase una foto a otra fila
   sec.style.setProperty("--gw", r.w + "px");
   sec.style.setProperty("--galw", galw + "px");
-  sec.style.setProperty("--galh", Math.ceil(filas * r.w * 1.25 + (filas - 1) * g) + "px");
+  sec.style.setProperty("--galh", Math.ceil(filas * r.w / prop + (filas - 1) * g) + "px");
   // Título y «volver» en una fila (no en el móvil): si caben en el ancho de la rejilla, de su ancho y centrados como
   // ella, así empiezan y acaban con las fotos; si no (una o dos fotos), a todo el ancho, como en SMCONTATTO
   const cab = $(".info-cab");
