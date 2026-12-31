@@ -88,6 +88,15 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  v("tarjeta de Sicilia con la forma de su portada (4:5)",Math.abs(fr[0]-.8)<.02&&fr.slice(1).every(x=>Math.abs(x-.5628)<.02),JSON.stringify(fr));
  const ent=await w.evaluate(()=>{const im=document.querySelector("img[data-tarjeta='sicilia']"),r=im.getBoundingClientRect();return Math.abs(r.width/r.height-im.naturalWidth/im.naturalHeight)<.02;});v("portada entera, sin recortar",ent);
  await w.screenshot({path:D+"t4-sicilia.png"});
+ {const m=await w.evaluate(()=>{const rs=[...document.querySelectorAll("#rejilla .marco")].map(x=>x.getBoundingClientRect());const menu=[...document.querySelectorAll(".menu a")].map(a=>a.getBoundingClientRect());const cm=(Math.min(...menu.map(r=>r.top))+Math.max(...menu.map(r=>r.bottom)))/2;
+   return {altos:[...new Set(rs.map(r=>Math.round(r.height)))],dentro:rs.every(r=>r.right<=innerWidth-10&&r.bottom<=innerHeight&&r.top>=0),solapan:rs.some((a,i)=>rs.some((b,j)=>i<j&&!(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))),menuCentro:Math.round(cm),mitad:innerHeight/2};});
+  v("SICILIAMEDIA: todas las tarjetas con el mismo alto",m.altos.length===1&&m.dentro&&!m.solapan,JSON.stringify(m));
+  v("SICILIAMEDIA: botones en el medio de la altura",Math.abs(m.menuCentro-m.mitad)<3,JSON.stringify(m));}
+ await w.evaluate(()=>location.hash="photocall");await w.waitForTimeout(1200);
+ {const c=await w.evaluate(()=>{const menu=[...document.querySelectorAll(".menu a")].map(a=>a.getBoundingClientRect());return (Math.min(...menu.map(r=>r.top))+Math.max(...menu.map(r=>r.bottom)))/2-innerHeight/2;});v("SMXPERIENCE: botones en el medio",Math.abs(c)<3,String(c));}
+ await w.evaluate(()=>location.hash="info");await w.waitForTimeout(1200);
+ {const c=await w.evaluate(()=>{const menu=[...document.querySelectorAll(".menu a")].map(a=>a.getBoundingClientRect());return Math.round(Math.min(...menu.map(r=>r.top)));});v("SMCONTATTI: botones donde estaban",c<260,String(c));}
+ await w.evaluate(()=>location.hash="destinos");await w.waitForTimeout(1200);
  await w.click("a[href='#info-sicilia']");await w.waitForTimeout(1200);
  const g1=await w.evaluate(()=>{const vis=[...document.querySelectorAll("#galeria li[data-i]")].filter(l=>!l.hidden);const im=vis[0]?.querySelector("img"),r=im?.getBoundingClientRect(),c=document.querySelector("#galeria-caja").getBoundingClientRect();return {n:vis.length,ref:im?.dataset.ref,rat:r&&r.width/r.height,nat:im&&im.naturalWidth/im.naturalHeight,alto:r&&r.height,caja:c.height,pag:!document.querySelector("#galeria-pag").hidden,puntos:document.querySelectorAll("#galeria-puntos button").length};});
  v("dentro: una sola foto a la vista",g1.n===1,JSON.stringify(g1));v("dentro: grande y entera",g1.rat&&Math.abs(g1.rat-g1.nat)<.02&&g1.alto>g1.caja*.7,JSON.stringify(g1));
