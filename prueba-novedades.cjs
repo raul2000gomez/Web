@@ -1,0 +1,82 @@
+// Pruebas de: textos SMCONTATTI (más grandes, con aire, deslizan a la par), cookies, imagen fija de SMXPERIENCE,
+// tarjetas con la forma de su portada, una foto grande con flechas dentro, fondos desde el panel y letras locales
+const {chromium,devices}=require("playwright");const B="http://localhost:8099",D="/tmp/claude-0/s/911752570579/scratchpad/prueba/";
+let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"MAL  ")+n+(ok?"":"  "+x));};
+(async()=>{const b=await chromium.launch();const er=[],fuera=[];
+ const vigila=pg=>{pg.on("pageerror",e=>er.push(e.message));pg.on("request",r=>{const u=r.url();if(/googleapis|gstatic/.test(u))fuera.push(u);});};
+ // ---- Cookies (sin aviso aceptado)
+ const c0=await b.newContext({viewport:{width:1440,height:900}});const q=await c0.newPage();vigila(q);
+ await q.goto(B+"/vista-previa/");await q.waitForTimeout(900);
+ v("cookies: aviso la primera vez",await q.isVisible("#cookies"));await q.screenshot({path:D+"t4-cookies.png"});
+ await q.click("#cookies .mas");await q.waitForTimeout(300);v("cookies: «Más información» abre la política",await q.evaluate(()=>document.querySelector("#dlg-cookies").open));
+ await q.screenshot({path:D+"t4-politica.png"});
+ await q.click("[data-cookies=cerrar]");await q.click("#cookies .si");v("cookies: «Aceptar» lo quita",await q.isHidden("#cookies"));
+ await q.reload();await q.waitForTimeout(700);v("cookies: no vuelve a salir",await q.isHidden("#cookies"));
+ await q.click(".enlace-cookies");await q.waitForTimeout(300);v("cookies: el enlace de la portada abre la política",await q.evaluate(()=>document.querySelector("#dlg-cookies").open));
+ await q.keyboard.press("Escape");
+ const r0=await c0.newPage();vigila(r0);await r0.goto(B+"/");await r0.waitForTimeout(700);v("portada pública: enlace de cookies",await r0.isVisible(".enlace-cookies"));
+ const fu=await q.evaluate(async()=>{await document.fonts.ready;return ["Manrope","Montserrat","Bodoni Moda"].map(f=>document.fonts.check(`16px "${f}"`));});
+ v("letras cargadas desde la propia web",fu.every(Boolean)&&!fuera.length,JSON.stringify(fu)+fuera.join(","));
+ await c0.close();
+ // ---- Panel: portada 4:5 en Sicilia + 3 dentro; fondo de portada
+ const cx=await b.newContext({...devices["iPhone 13"]});await cx.addInitScript(()=>{try{localStorage.setItem("sm-cookies","1")}catch(e){}});
+ const p=await cx.newPage();vigila(p);p.on("dialog",d=>d.accept());
+ await p.goto(B+"/panel/");await p.waitForSelector("#entrar:not([hidden])");await p.fill("#clave","prueba-1");await p.click("#entrar .btn");await p.waitForSelector("#inicio:not([hidden])");
+ await p.click(".lista button:has-text('Sicilia')");await p.waitForSelector("#apartado:not([hidden])");await p.waitForFunction(()=>document.querySelector('#archivos').multiple);await p.setInputFiles("#archivos",[D+"x.jpg",D+"v.jpg",D+"h.jpg",D+"x.jpg"]);
+ await p.waitForFunction(()=>/subidas/.test(document.querySelector("#estado").textContent),null,{timeout:60000});
+ await p.goto(B+"/panel/#fondo-portada");await p.reload();await p.waitForSelector("#apartado:not([hidden])");
+ v("panel fondo: «Subir un fondo», de una en una",(await p.textContent("#subir"))==="Subir un fondo"&&!(await p.$eval("#archivos",x=>x.multiple)));
+ await p.setInputFiles("#archivos",[D+"mv.jpg"]);await p.waitForFunction(()=>/Fondo cambiado/.test(document.querySelector("#estado").textContent),null,{timeout:60000});
+ const idF=await p.evaluate(()=>document.querySelector("#fotos img").src.match(/fotos\/([0-9a-f]{32})/)[1]);
+ const dims=await p.evaluate(async id=>{const im=new Image();im.src=`/fotos/${id}.jpg`;await im.decode();return [im.naturalWidth,im.naturalHeight];},idF);
+ v("fondo recortado con la forma del original (1671 × 941)",Math.abs(dims[0]/dims[1]-1671/941)<.01&&dims[0]<=2400,JSON.stringify(dims));
+ await p.screenshot({path:D+"t4-panel-fondo.png",fullPage:true});
+ await p.goto(B+"/panel/");await p.reload();await p.waitForSelector("#inicio:not([hidden])");await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));await p.screenshot({path:D+"t4-panel-lista.png"});
+ v("panel: el fondo dice «El tuyo»",await p.locator(".lista button:has-text('Fondo de la portada') span.mias").count()==1);
+ // ---- Web en ordenador
+ const c2=await b.newContext({viewport:{width:1600,height:764}});await c2.addInitScript(()=>{try{localStorage.setItem("sm-cookies","1")}catch(e){}});
+ const w=await c2.newPage();vigila(w);
+ await w.goto(B+"/vista-previa/");await w.waitForTimeout(1200);
+ v("web: fondo de la portada, el subido",(await w.$eval(".capa-portada",x=>x.style.backgroundImage)).includes(idF));await w.screenshot({path:D+"t4-portada-fondo.png"});
+ await w.evaluate(()=>location.hash="destinos");await w.waitForTimeout(1200);
+ const fr=await w.evaluate(()=>[...document.querySelectorAll("#rejilla .marco")].map(m=>{const r=m.getBoundingClientRect();return +(r.width/r.height).toFixed(3);}));
+ v("tarjeta de Sicilia con la forma de su portada (4:5)",Math.abs(fr[0]-.8)<.02&&fr.slice(1).every(x=>Math.abs(x-.5628)<.02),JSON.stringify(fr));
+ const ent=await w.evaluate(()=>{const im=document.querySelector("img[data-tarjeta='sicilia']"),r=im.getBoundingClientRect();return Math.abs(r.width/r.height-im.naturalWidth/im.naturalHeight)<.02;});v("portada entera, sin recortar",ent);
+ await w.screenshot({path:D+"t4-sicilia.png"});
+ await w.click("a[href='#info-sicilia']");await w.waitForTimeout(1200);
+ const g1=await w.evaluate(()=>{const vis=[...document.querySelectorAll("#galeria li[data-i]")].filter(l=>!l.hidden);const im=vis[0]?.querySelector("img"),r=im?.getBoundingClientRect(),c=document.querySelector("#galeria-caja").getBoundingClientRect();return {n:vis.length,ref:im?.dataset.ref,rat:r&&r.width/r.height,nat:im&&im.naturalWidth/im.naturalHeight,alto:r&&r.height,caja:c.height,pag:!document.querySelector("#galeria-pag").hidden,puntos:document.querySelectorAll("#galeria-puntos button").length};});
+ v("dentro: una sola foto a la vista",g1.n===1,JSON.stringify(g1));v("dentro: grande y entera",g1.rat&&Math.abs(g1.rat-g1.nat)<.02&&g1.alto>g1.caja*.7,JSON.stringify(g1));
+ v("dentro: flechas abajo (3 fotos)",g1.pag&&g1.puntos===3);
+ await w.screenshot({path:D+"t4-dentro-1.png"});
+ await w.click("#galeria-sig");await w.waitForTimeout(500);
+ const g2=await w.evaluate(()=>{const vis=[...document.querySelectorAll("#galeria li[data-i]")].filter(l=>!l.hidden);const im=vis[0].querySelector("img"),r=im.getBoundingClientRect();return {i:vis[0].dataset.i,rat:r.width/r.height};});
+ v("flecha: pasa a la 2.ª (apaisada, entera)",g2.i==="1"&&Math.abs(g2.rat-2)<.03,JSON.stringify(g2));await w.screenshot({path:D+"t4-dentro-2.png"});
+ await w.keyboard.press("ArrowRight");await w.waitForTimeout(400);v("tecla →: 3.ª",await w.evaluate(()=>[...document.querySelectorAll("#galeria li[data-i]")].find(l=>!l.hidden).dataset.i)==="2");
+ await w.click("#galeria li:not([hidden]) .pub");await w.waitForTimeout(500);v("al pulsar: visor a pantalla completa",await w.evaluate(()=>document.querySelector("#visor").open));await w.keyboard.press("Escape");await w.waitForTimeout(300);
+ // SMXPERIENCE: imagen fija
+ await w.evaluate(()=>location.hash="photocall");await w.waitForTimeout(900);await w.click('.carpeta[data-b="xperience"]');await w.waitForTimeout(500);
+ v("SMXPERIENCE: la imagen de la derecha no hace nada",await w.evaluate(()=>location.hash==="#photocall"&&!document.querySelector("#visor").open));
+ v("web: fondo interior, el original",(await w.$eval(".capa-interior",x=>x.style.backgroundImage))==="");
+ // SMCONTATTI: letra ≥ 16 y aire; si no cabe, desliza a la par
+ for(const [ww,hh] of [[1600,764],[1920,1080],[1280,720],[2560,1440]]){
+  await w.setViewportSize({width:ww,height:hh});await w.evaluate(()=>location.hash="info");await w.waitForTimeout(900);
+  const t=await w.evaluate(()=>{const c=document.querySelector(".columnas"),es=document.querySelector("#texto-es"),it=document.querySelector("#texto-it"),p=es.querySelector("p");return {fs:parseFloat(getComputedStyle(p).fontSize),lh:parseFloat(getComputedStyle(p).lineHeight)/parseFloat(getComputedStyle(p).fontSize),des:c.classList.contains("desliza"),sobra:es.scrollHeight>es.clientHeight+1||it.scrollHeight>it.clientHeight+1,ambos:es.scrollHeight>es.clientHeight+1&&it.scrollHeight>it.clientHeight+1};});
+  v(`${ww}×${hh}: letra ${t.fs}px, interlineado ${t.lh.toFixed(2)}${t.des?", desliza":""}`,t.fs>=16&&t.lh>=1.45&&(t.des===t.sobra));
+  if(t.des&&t.ambos){await w.$eval("#texto-es",e=>{e.scrollTop=(e.scrollHeight-e.clientHeight)/2;});await w.waitForTimeout(200);
+   const s=await w.evaluate(()=>{const a=document.querySelector("#texto-es"),b=document.querySelector("#texto-it");return [a.scrollTop/(a.scrollHeight-a.clientHeight),b.scrollTop/(b.scrollHeight-b.clientHeight)];});
+   v(`${ww}×${hh}: el italiano acompaña al deslizar`,Math.abs(s[0]-s[1])<.05,JSON.stringify(s));
+   await w.$eval("#texto-es",e=>{e.scrollTop=0;});await w.waitForTimeout(150);}
+  await w.screenshot({path:D+`t4-info-${ww}.png`});
+ }
+ // móvil
+ const m=await cx.newPage();vigila(m);await m.goto(B+"/vista-previa/#info");await m.waitForTimeout(1200);
+ const tm=await m.evaluate(()=>({fs:parseFloat(getComputedStyle(document.querySelector("#texto-es p")).fontSize),des:document.querySelector(".columnas").classList.contains("desliza")}));v(`móvil: letra ${tm.fs}px, desliza`,tm.fs>=14&&tm.des);await m.screenshot({path:D+"t4-info-movil.png"});
+ await m.goto(B+"/vista-previa/#info-sicilia");await m.reload();await m.waitForTimeout(1400);await m.screenshot({path:D+"t4-dentro-movil.png"});
+ v("móvil dentro: una foto y flechas",await m.evaluate(()=>[...document.querySelectorAll("#galeria li[data-i]")].filter(l=>!l.hidden).length===1&&!document.querySelector("#galeria-pag").hidden));
+ await m.goto(B+"/vista-previa/#destinos");await m.waitForTimeout(1200);await m.screenshot({path:D+"t4-sicilia-movil.png"});
+ // ---- Limpieza: quitar el fondo y las fotos
+ await p.goto(B+"/panel/#fondo-portada");await p.reload();await p.waitForSelector("#fotos img");const qb=p.locator("#fotos .quitar");await qb.click();await qb.click();await p.waitForFunction(()=>!document.querySelector("#fotos img"));
+ await w.goto(B+"/vista-previa/");await w.reload();await w.waitForTimeout(1000);v("al borrar el fondo vuelve el original",(await w.$eval(".capa-portada",x=>x.style.backgroundImage))==="");
+ await p.goto(B+"/panel/#sicilia");await p.reload();await p.waitForSelector("#fotos img");
+ while(await p.locator("#fotos img").count()){const n=await p.locator("#fotos img").count();const x=p.locator("#fotos .quitar").first();await x.click();await x.click();await p.waitForFunction(n=>document.querySelectorAll("#fotos img").length==n-1,n);}
+ v("sin errores JS",!er.length,er.join(" | "));console.log(bien+" bien, "+mal+" mal");await b.close();})();

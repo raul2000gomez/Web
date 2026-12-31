@@ -6,7 +6,7 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  await p.goto(B+"/panel/");await p.waitForSelector("#entrar:not([hidden]), #inicio:not([hidden])");
  if(await p.isVisible("#entrar")){await p.fill("#clave","prueba-1");await p.click("#entrar .btn");await p.waitForSelector("#inicio:not([hidden])");}
  await p.waitForTimeout(300);
- const ult=await p.evaluate(()=>{const h=[...document.querySelectorAll("#grupos h2")].map(x=>x.textContent);return h[h.length-1];});v(tipo+": SMCONTATTI es el último apartado",ult==="SMCONTATTI",ult);
+ const ult=await p.evaluate(()=>{const h=[...document.querySelectorAll("#grupos h2")].map(x=>x.textContent);return h.slice(-2).join(" | ");});v(tipo+": SMCONTATTI y, al final, los fondos",ult==="SMCONTATTI | Fondos de la web",ult);
  await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));await p.screenshot({path:D+`tx-${tipo}-lista.png`});
  await p.click("#grupos button:has(b:text-is(\"Textos\"))");await p.waitForSelector("#textos:not([hidden])");
  const es0=await p.inputValue("#tx-es"),it0=await p.inputValue("#tx-it");

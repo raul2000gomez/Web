@@ -1,7 +1,7 @@
 const {chromium,devices}=require("playwright");const {execSync}=require("child_process");const B=process.env.B||"http://localhost:8099",CL=process.env.CL||"prueba-1",D="/tmp/claude-0/s/911752570579/scratchpad/prueba/";
 let ok=0,mal=0;const v=(n,c)=>{c?ok++:mal++;console.log(c?"ok  ":"MAL ",n)};
 (async()=>{
- const b=await chromium.launch();const cx=await b.newContext({...devices["iPhone 13"]});const p=await cx.newPage();const er=[];p.on("pageerror",e=>er.push(e.message));p.on("dialog",d=>d.accept());
+ const b=await chromium.launch();const cx=await b.newContext({...devices["iPhone 13"]});await cx.addInitScript(()=>{try{localStorage.setItem("sm-cookies","1")}catch(e){}});const p=await cx.newPage();const er=[];p.on("pageerror",e=>er.push(e.message));p.on("dialog",d=>d.accept());
  // fotos de prueba: vertical, apaisada, no-imagen
  await p.setContent("<canvas id=c>");for(const [n,w,h,c] of [["v",1500,2400,"#c33"],["h",3000,1500,"#2a7"],["x",1200,1500,"#e90"]]){const u=await p.evaluate(([w,h,c,n])=>{const k=document.querySelector("canvas");k.width=w;k.height=h;const x=k.getContext("2d");x.fillStyle=c;x.fillRect(0,0,w,h);x.fillStyle="#fff";x.font="400px sans-serif";x.fillText(n,w/2-100,h/2+100);x.lineWidth=60;x.strokeStyle="#000";x.strokeRect(0,0,w,h);return k.toDataURL("image/jpeg")},[w,h,c,n]);require("fs").writeFileSync(D+n+".jpg",Buffer.from(u.split(",")[1],"base64"))}
  require("fs").writeFileSync(D+"mala.jpg","hola");
@@ -12,7 +12,7 @@ let ok=0,mal=0;const v=(n,c)=>{c?ok++:mal++;console.log(c?"ok  ":"MAL ",n)};
  await p.goto(B+"/panel/");await p.waitForSelector("#entrar:not([hidden])");await p.screenshot({path:D+"1.png"});
  await p.fill("#clave","mala");await p.click("#entrar .btn");await p.waitForFunction(()=>document.querySelector("#error").textContent);v("clave mala avisa",/no es correcta/.test(await p.textContent("#error")));
  await p.fill("#clave",CL);await p.click("#entrar .btn");await p.waitForSelector("#inicio:not([hidden])");await p.waitForTimeout(400);
- v("16 apartados",await p.locator(".lista button:not(:has(i.aa))").count()==16);await p.screenshot({path:D+"2.png"});
+ v("18 apartados (16 de fotos y 2 fondos)",await p.locator(".lista button:not(:has(i.aa))").count()==18);await p.screenshot({path:D+"2.png"});
  await p.click(".lista button:has-text('Sicilia')");await p.waitForSelector("#apartado:not([hidden])");
  await p.setInputFiles("#archivos",[D+"v.jpg",D+"h.jpg",D+"mala.jpg",D+"x.jpg"]);await p.waitForFunction(()=>/subidas/.test(document.querySelector("#estado").textContent),null,{timeout:60000});
  const e=await p.textContent("#estado");console.log("   ",e);v("3 subidas y avisa de la mala",/^3 fotos/.test(e)&&/mala\.jpg/.test(e));v("3 en rejilla",await p.locator("#fotos img").count()==3);
@@ -27,7 +27,7 @@ let ok=0,mal=0;const v=(n,c)=>{c?ok++:mal++;console.log(c?"ok  ":"MAL ",n)};
  // Xperience
  await p.click("#volver");await p.click(".lista button:has-text('SMX Photocall')");await p.waitForTimeout(200);await p.setInputFiles("#archivos",[D+"v.jpg",D+"h.jpg",D+"x.jpg",D+"v.jpg"]);await p.waitForFunction(()=>/subidas/.test(document.querySelector("#estado").textContent),null,{timeout:60000});v("photocall: 4",await p.locator("#fotos img").count()==4);await p.waitForTimeout(500);await p.screenshot({path:D+"7.png",fullPage:true});
  await w.goto(B+"/vista-previa/#photocall");await w.reload();await w.waitForFunction(()=>document.querySelectorAll("#pc-wrap img[data-ref*='fotos/']").length==3);v("web: 3 propias en SMXPERIENCE",true);await w.waitForTimeout(700);await w.screenshot({path:D+"6.png"});
- await w.click('.carpeta[data-b="photocall"]');await w.waitForTimeout(600);v("carpeta: solo las 4, sin plantilla",await w.locator("#galeria .pub").count()==4);
+ await w.click('.carpeta[data-b="photocall"]');await w.waitForTimeout(600);v("imagen de la derecha fija: no abre nada",await w.evaluate(()=>location.hash==="#photocall"&&!document.querySelector("#visor").open));
  // borrar todo
  for(const s of ["sicilia","photocall"]){await p.goto(B+"/panel/#"+s);await p.reload();await p.waitForSelector("#fotos img");let n;while((n=await p.locator("#fotos img").count())>0){const q=p.locator("#fotos .quitar").first();await q.click();v("pide confirmar",await p.locator("#fotos img").count()==n);await q.click();await p.waitForFunction(n=>document.querySelectorAll("#fotos img").length==n-1,n)}}
  v("estado vacío",(await (await A.get(B+"/api/fotos")).text())=="{}");if(!process.env.B)v("archivo borrado",(await A.get(B+`/fotos/${i0[0]}.jpg`)).status()==404);else v("archivo borrado",(await A.get(B+`/fotos/${i0[0]}.jpg?${Date.now()}`)).status()==404);
