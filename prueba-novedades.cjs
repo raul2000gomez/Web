@@ -10,6 +10,16 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  v("cookies: aviso la primera vez",await q.isVisible("#cookies"));await q.screenshot({path:D+"t4-cookies.png"});
  await q.click("#cookies .mas");await q.waitForTimeout(300);v("cookies: «Más información» abre la política",await q.evaluate(()=>document.querySelector("#dlg-cookies").open));
  await q.screenshot({path:D+"t4-politica.png"});
+ v("cookies: se abre en italiano",await q.evaluate(()=>!document.querySelector("#ck-it").hidden&&document.querySelector("#ck-es").hidden&&document.querySelector("#dlg-cookies").lang==="it"));
+ v("cookies: texto de Carlo completo",await q.evaluate(()=>document.querySelectorAll("#ck-it h3").length>=8&&document.querySelectorAll("#ck-es h3").length>=8));
+ await q.click("#dlg-cookies .lg-schede [data-lingua=es]");await q.waitForTimeout(200);
+ v("cookies: pestaña Español",await q.evaluate(()=>document.querySelector("#ck-it").hidden&&!document.querySelector("#ck-es").hidden));
+ await q.screenshot({path:D+"t4-politica-es.png"});
+ await q.click("#dlg-cookies .lg-x");await q.click("#cookies .mas");await q.waitForTimeout(300);
+ v("cookies: al volver a abrir, italiano",await q.evaluate(()=>!document.querySelector("#ck-it").hidden));
+ await q.click("#ck-it .lg-link[data-legale=privacy]");await q.waitForTimeout(300);
+ v("cookies → privacy",await q.evaluate(()=>!document.querySelector("#dlg-cookies").open&&document.querySelector("#dlg-legale").open&&!document.querySelector("#lg-privacy").hidden));
+ await q.click("#dlg-legale .lg-x");await q.click("#cookies .mas");await q.waitForTimeout(300);
  await q.click("[data-cookies=cerrar]");await q.click("#cookies .si");v("cookies: «Aceptar» lo quita",await q.isHidden("#cookies"));
  await q.reload();await q.waitForTimeout(700);v("cookies: no vuelve a salir",await q.isHidden("#cookies"));
  await q.click(".enlace-cookies");await q.waitForTimeout(300);v("cookies: el enlace de la portada abre la política",await q.evaluate(()=>document.querySelector("#dlg-cookies").open));
