@@ -32,13 +32,30 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  for(const [k,txt] of [["azienda","Marchio siciliano"],["note","Legge spagnola 34/2002"],["privacy","Responsabile della protezione dei dati"]]){
   await q.click(`.legali [data-legale=${k}]`);await q.waitForTimeout(250);
   const ok=await q.evaluate(([k,txt])=>{const d=document.querySelector("#dlg-legale"),sec=[...d.querySelectorAll("section")].filter(x=>!x.hidden);return d.open&&sec.length===1&&sec[0].dataset.scheda===k&&sec[0].textContent.includes(txt)&&d.querySelector(`.lg-schede [data-scheda=${k}]`).getAttribute("aria-selected")==="true";},[k,txt]);
-  v(`legale «${k}» se abre en su pestaña`,ok);await q.click("#dlg-legale .pie button");await q.waitForTimeout(150);
+  v(`legale «${k}» se abre en su pestaña`,ok);await q.click("#dlg-legale .pie [data-legale=chiudi]");await q.waitForTimeout(150);
  }
  await q.click(".legali [data-legale=note]");await q.click("#lg-note .lg-link[data-scheda=privacy]");await q.waitForTimeout(200);
  v("note legali → privacy",await q.evaluate(()=>!document.querySelector("#lg-privacy").hidden));
  await q.click("#lg-privacy .lg-link[data-cookies]");await q.waitForTimeout(300);
  v("privacy → cookie",await q.evaluate(()=>document.querySelector("#dlg-cookies").open&&!document.querySelector("#dlg-legale").open));
  await q.click("[data-cookies=cerrar]");
+ // Avisos legales en los 2 idiomas, italiano por defecto
+ await q.click(".legali [data-legale=note]");await q.waitForTimeout(250);
+ const vis=()=>q.evaluate(()=>{const d=document.querySelector("#dlg-legale");const s=d.querySelector("section:not([hidden])");return {lang:d.lang,it:!s.querySelector("div[data-lingua=it]").hidden,es:!s.querySelector("div[data-lingua=es]").hidden,tab:d.querySelector(".lg-schede [aria-selected=true]").innerText.trim(),cerrar:d.querySelector(".pie [data-legale=chiudi]").innerText.trim(),sec:s.id};});
+ let wl=await vis();v("legale: se abre en italiano",wl.lang==="it"&&wl.it&&!wl.es&&wl.tab==="NOTE LEGALI"&&wl.cerrar==="Chiudi",JSON.stringify(wl));
+ await q.click("#dlg-legale .lg-lingue [data-lingua=es]");await q.waitForTimeout(200);
+ wl=await vis();v("legale: botón Español",wl.lang==="es"&&!wl.it&&wl.es&&wl.tab==="AVISO LEGAL"&&wl.cerrar==="Cerrar",JSON.stringify(wl));
+ await q.screenshot({path:D+"t4-legale-es.png"});
+ await q.click("#dlg-legale .lg-schede [data-scheda=privacy]");await q.waitForTimeout(200);
+ wl=await vis();v("legale: al cambiar de pestaña sigue en español",wl.sec==="lg-privacy"&&wl.es&&wl.tab==="PRIVACIDAD",JSON.stringify(wl));
+ v("legale: textos en español completos",await q.evaluate(()=>["azienda","note","privacy"].every(k=>document.querySelector(`#lg-${k} div[data-lingua=es]`).textContent.length>500)&&document.querySelectorAll("#lg-note div[data-lingua=es] h3").length===document.querySelectorAll("#lg-note div[data-lingua=it] h3").length));
+ await q.click("#lg-privacy div[data-lingua=es] .lg-link[data-cookies]");await q.waitForTimeout(300);
+ v("privacidad → cookies en español",await q.evaluate(()=>document.querySelector("#dlg-cookies").open&&!document.querySelector("#ck-es").hidden));
+ await q.click("#ck-es .lg-link[data-legale=privacy]");await q.waitForTimeout(300);
+ wl=await vis();v("cookies en español → privacidad en español",wl.sec==="lg-privacy"&&wl.es,JSON.stringify(wl));
+ await q.click("#dlg-legale .pie [data-legale=chiudi]");await q.click(".legali [data-legale=azienda]");await q.waitForTimeout(250);
+ wl=await vis();v("legale: al volver a abrir, italiano",wl.lang==="it"&&wl.it&&wl.sec==="lg-azienda",JSON.stringify(wl));
+ await q.click("#dlg-legale .pie [data-legale=chiudi]");
  const r0=await c0.newPage();vigila(r0);await r0.goto(B+"/");await r0.waitForTimeout(700);v("portada pública: enlace de cookies",await r0.isVisible(".enlace-cookies"));
  const fu=await q.evaluate(async()=>{await document.fonts.ready;return ["Manrope","Montserrat","Bodoni Moda"].map(f=>document.fonts.check(`16px "${f}"`));});
  v("letras cargadas desde la propia web",fu.every(Boolean)&&!fuera.length,JSON.stringify(fu)+fuera.join(","));
