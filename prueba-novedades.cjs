@@ -20,6 +20,9 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  await q.click("#ck-it .lg-link[data-legale=privacy]");await q.waitForTimeout(300);
  v("cookies → privacy",await q.evaluate(()=>!document.querySelector("#dlg-cookies").open&&document.querySelector("#dlg-legale").open&&!document.querySelector("#lg-privacy").hidden));
  await q.click("#dlg-legale .lg-x");await q.click("#cookies .mas");await q.waitForTimeout(300);
+ await q.click("#ck-it .lg-link[data-legale=azienda]");await q.waitForTimeout(300);
+ v("cookies → aziendali",await q.evaluate(()=>!document.querySelector("#dlg-cookies").open&&!document.querySelector("#lg-azienda").hidden));
+ await q.click("#dlg-legale .lg-x");await q.click("#cookies .mas");await q.waitForTimeout(300);
  await q.click("[data-cookies=cerrar]");await q.click("#cookies .si");v("cookies: «Aceptar» lo quita",await q.isHidden("#cookies"));
  await q.reload();await q.waitForTimeout(700);v("cookies: no vuelve a salir",await q.isHidden("#cookies"));
  await q.click(".enlace-cookies");await q.waitForTimeout(300);v("cookies: el enlace de la portada abre la política",await q.evaluate(()=>document.querySelector("#dlg-cookies").open));
