@@ -97,18 +97,24 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  await w.evaluate(()=>location.hash="info");await w.waitForTimeout(1200);
  {const c=await w.evaluate(()=>{const menu=[...document.querySelectorAll(".menu a")].map(a=>a.getBoundingClientRect());return Math.round(Math.min(...menu.map(r=>r.top)));});v("SMCONTATTI: botones donde estaban",c<260,String(c));}
  await w.evaluate(()=>location.hash="destinos");await w.waitForTimeout(1200);
- await w.click("a[href='#info-sicilia']");await w.waitForTimeout(1200);
- const g1=await w.evaluate(()=>{const vis=[...document.querySelectorAll("#galeria li[data-i]")].filter(l=>!l.hidden);const im=vis[0]?.querySelector("img"),r=im?.getBoundingClientRect(),c=document.querySelector("#galeria-caja").getBoundingClientRect();return {n:vis.length,ref:im?.dataset.ref,rat:r&&r.width/r.height,nat:im&&im.naturalWidth/im.naturalHeight,alto:r&&r.height,caja:c.height,pag:!document.querySelector("#galeria-pag").hidden,puntos:document.querySelectorAll("#galeria-puntos button").length};});
- v("dentro: una sola foto a la vista",g1.n===1,JSON.stringify(g1));v("dentro: grande y entera",g1.rat&&Math.abs(g1.rat-g1.nat)<.02&&g1.alto>g1.caja*.7,JSON.stringify(g1));
- v("dentro: flechas abajo (4 fotos, la portada incluida)",g1.pag&&g1.puntos===4);
- const fl=await w.evaluate(()=>{const r=document.querySelector("#galeria-sig").getBoundingClientRect();return [r.width,r.height];});v("flechas más grandes (58 px)",fl[0]>=58&&fl[1]>=58,JSON.stringify(fl));
- const orden=await w.evaluate(async()=>{const api=await (await fetch("/api/fotos")).json();const g=[...document.querySelectorAll("#galeria li[data-i] img")].map(i=>i.dataset.ref.match(/[0-9a-f]{32}/)[0]);return JSON.stringify(g)===JSON.stringify(api.sicilia);});v("dentro: el orden exacto del panel, desde la 1.ª",orden);
+ await w.click("a[href='#info-sicilia']");await w.waitForTimeout(1400);
+ // Carlo: al entrar, directamente el visor (foto grande, flechas a los lados, × y «1 / N»); sin título, «volver» ni puntos
+ const vz=()=>w.evaluate(()=>{const d=document.querySelector("#visor"),im=document.querySelector("#visor-img"),r=im.getBoundingClientRect();const vis=e=>{const x=document.querySelector(e);if(!x)return false;const r=x.getBoundingClientRect();return r.width>0&&getComputedStyle(x).visibility!=="hidden"&&!x.closest("[hidden]")};
+   return {open:d.open,cont:document.querySelector("#visor-cont").textContent,ref:im.src.match(/[0-9a-f]{32}/)?.[0],rat:r.width/r.height,nat:im.naturalWidth/im.naturalHeight,alto:r.height,ant:vis("#visor-ant"),sig:vis("#visor-sig"),titulo:vis("#t-info"),volver:vis(".volver"),puntos:vis("#galeria-pag"),hash:location.hash};});
+ let g1=await vz();const api=await w.evaluate(async()=>(await (await fetch("/api/fotos")).json()).sicilia);
+ v("dentro: se abre directamente el visor en la 1.ª",g1.open&&g1.cont==="1 / "+api.length&&g1.ref===api[0],JSON.stringify(g1));
+ v("dentro: sin título, sin «← SICILIAMEDIA» y sin puntos",!g1.titulo&&!g1.volver&&!g1.puntos,JSON.stringify(g1));
+ v("dentro: flechas a los lados y foto entera y grande",g1.ant&&g1.sig&&Math.abs(g1.rat-g1.nat)<.03&&g1.alto>300,JSON.stringify(g1));
  await w.screenshot({path:D+"t4-dentro-1.png"});
- await w.click("#galeria-sig");await w.waitForTimeout(500);
- const g2=await w.evaluate(()=>{const vis=[...document.querySelectorAll("#galeria li[data-i]")].filter(l=>!l.hidden);const im=vis[0].querySelector("img"),r=im.getBoundingClientRect();return {i:vis[0].dataset.i,rat:r.width/r.height};});
- v("flecha: pasa a la 2.ª (vertical, entera)",g2.i==="1"&&Math.abs(g2.rat-.625)<.03,JSON.stringify(g2));await w.screenshot({path:D+"t4-dentro-2.png"});
- await w.keyboard.press("ArrowRight");await w.waitForTimeout(400);v("tecla →: 3.ª",await w.evaluate(()=>[...document.querySelectorAll("#galeria li[data-i]")].find(l=>!l.hidden).dataset.i)==="2");
- await w.click("#galeria li:not([hidden]) .pub");await w.waitForTimeout(500);v("al pulsar: visor a pantalla completa",await w.evaluate(()=>document.querySelector("#visor").open));await w.keyboard.press("Escape");await w.waitForTimeout(300);
+ await w.click("#visor-sig");await w.waitForTimeout(700);let g2=await vz();
+ v("flecha: pasa a la 2.ª en el orden del panel",g2.cont==="2 / "+api.length&&g2.ref===api[1],JSON.stringify(g2));
+ await w.keyboard.press("ArrowRight");await w.waitForTimeout(500);g2=await vz();v("tecla →: 3.ª",g2.cont==="3 / "+api.length&&g2.ref===api[2],JSON.stringify(g2));
+ await w.click("#visor-cerrar");await w.waitForTimeout(900);
+ v("× vuelve a SICILIAMEDIA",await w.evaluate(()=>location.hash==="#destinos"&&!document.querySelector("#visor").open));
+ await w.click("a[href='#info-sicilia']");await w.waitForTimeout(1200);await w.keyboard.press("Escape");await w.waitForTimeout(900);
+ v("Esc también vuelve",await w.evaluate(()=>location.hash==="#destinos"&&!document.querySelector("#visor").open));
+ await w.goBack();await w.waitForTimeout(1200);v("«atrás» del navegador: otra vez el visor",(await vz()).open);
+ await w.goBack();await w.waitForTimeout(1200);v("«atrás» otra vez: sale de la ficha y el visor se cierra",await w.evaluate(()=>location.hash==="#destinos"&&!document.querySelector("#visor").open));
  // SMXPERIENCE: imagen fija
  await w.evaluate(()=>location.hash="photocall");await w.waitForTimeout(900);await w.click('.carpeta[data-b="xperience"]');await w.waitForTimeout(500);
  v("SMXPERIENCE: la imagen de la derecha no hace nada",await w.evaluate(()=>location.hash==="#photocall"&&!document.querySelector("#visor").open));
@@ -128,7 +134,7 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  const m=await cx.newPage();vigila(m);await m.goto(B+"/vista-previa/#info");await m.waitForTimeout(1200);
  const tm=await m.evaluate(()=>({fs:parseFloat(getComputedStyle(document.querySelector("#texto-es p")).fontSize),des:document.querySelector(".columnas").classList.contains("desliza")}));v(`móvil: letra ${tm.fs}px, desliza`,tm.fs>=13&&tm.fs<14&&tm.des);await m.screenshot({path:D+"t4-info-movil.png"});
  await m.goto(B+"/vista-previa/#info-sicilia");await m.reload();await m.waitForTimeout(1400);await m.screenshot({path:D+"t4-dentro-movil.png"});
- v("móvil dentro: una foto y flechas",await m.evaluate(()=>[...document.querySelectorAll("#galeria li[data-i]")].filter(l=>!l.hidden).length===1&&!document.querySelector("#galeria-pag").hidden));
+ v("móvil dentro: el visor directamente",await m.evaluate(()=>document.querySelector("#visor").open&&/^1 \/ /.test(document.querySelector("#visor-cont").textContent)));
  await m.goto(B+"/vista-previa/#destinos");await m.waitForTimeout(1200);await m.screenshot({path:D+"t4-sicilia-movil.png"});
  // ---- Limpieza: quitar el fondo y las fotos
  await p.goto(B+"/panel/#fondo-portada");await p.reload();await p.waitForSelector("#fotos img");const qb=p.locator("#fotos .quitar");await qb.click();await qb.click();await p.waitForFunction(()=>!document.querySelector("#fotos img"));

@@ -1,5 +1,5 @@
 const {chromium,devices}=require("playwright");const {execSync}=require("child_process");const B=process.env.B||"http://localhost:8099",CL=process.env.CL||"prueba-1",D="/tmp/claude-0/s/911752570579/scratchpad/prueba/";
-let ok=0,mal=0;const v=(n,c)=>{c?ok++:mal++;console.log(c?"ok  ":"MAL ",n)};
+let ok=0,mal=0;const v=(n,c,x)=>{c?ok++:mal++;console.log(c?"ok  ":"MAL ",n,c?"":(x||""))};
 (async()=>{
  const b=await chromium.launch();const cx=await b.newContext({...devices["iPhone 13"]});await cx.addInitScript(()=>{try{localStorage.setItem("sm-cookies","1")}catch(e){}});const p=await cx.newPage();const er=[];p.on("pageerror",e=>er.push(e.message));p.on("dialog",d=>d.accept());
  // fotos de prueba: vertical, apaisada, no-imagen
@@ -21,7 +21,7 @@ let ok=0,mal=0;const v=(n,c)=>{c?ok++:mal++;console.log(c?"ok  ":"MAL ",n)};
  await p.click("[aria-label='Mover la foto 1 hacia delante']");await p.waitForFunction(()=>/Orden/.test(document.querySelector("#estado").textContent));const i1=await ids();v("mover",i1[0]==i0[1]&&i1[1]==i0[0]);
  const w=await cx.newPage();w.on("pageerror",e=>er.push(e.message));await w.goto(B+"/vista-previa/#info-sicilia");await w.waitForFunction(()=>document.querySelectorAll("#galeria img[data-ref*='fotos/']").length==3);
  v("web: dentro las 3, empezando por la portada",await w.locator("#galeria .pub").count()==3);const refs=await w.$$eval("#galeria img",a=>a.map(x=>x.dataset.ref));v("web: orden del panel",refs[0].includes(i1[0])&&refs[1].includes(i1[1])&&refs[2].includes(i1[2])&&!refs.some(r=>r.includes("modulo-")));v("web: la 1.ª es la portada de la tarjeta",(await w.$eval("img[data-tarjeta='sicilia']",x=>x.dataset.ref)).includes(i1[0]));
- await w.waitForTimeout(600);await w.screenshot({path:D+"4.png"});await w.click("#galeria li:not([hidden]) .pub");await w.waitForTimeout(700);v("visor: apaisada entera",Math.abs(await w.$eval("#visor-img",x=>{const r=x.getBoundingClientRect();return r.width/r.height})-2)<.05);await w.screenshot({path:D+"5.png"});
+ await w.waitForTimeout(600);await w.screenshot({path:D+"4.png"});await w.waitForTimeout(700);v("visor abierto al entrar",await w.evaluate(()=>document.querySelector("#visor").open));{const ra=await w.$eval("#visor-img",x=>{const r=x.getBoundingClientRect();return [r.width/r.height,x.src,x.naturalWidth,x.naturalHeight,x.className,x.style.aspectRatio]});v("visor: apaisada entera",Math.abs(ra[0]-2)<.05,JSON.stringify(ra));};await w.screenshot({path:D+"5.png"});
  await w.click("#visor-sig");await w.waitForTimeout(500);v("visor: vertical entera",Math.abs(await w.$eval("#visor-img",x=>{const r=x.getBoundingClientRect();return r.width/r.height})-.625)<.03);await w.click("#visor-sig");await w.waitForTimeout(500);v("visor: 4:5 entera",Math.abs(await w.$eval("#visor-img",x=>{const r=x.getBoundingClientRect();return r.width/r.height})-.8)<.03);
  v("sin botón ni enlace al panel",!/href="[^"]*panel/.test(await w.content())&&!(await w.locator("text=/subir|panel/i").filter({visible:true}).count()));
  // Xperience
