@@ -14,6 +14,18 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  await q.reload();await q.waitForTimeout(700);v("cookies: no vuelve a salir",await q.isHidden("#cookies"));
  await q.click(".enlace-cookies");await q.waitForTimeout(300);v("cookies: el enlace de la portada abre la política",await q.evaluate(()=>document.querySelector("#dlg-cookies").open));
  await q.keyboard.press("Escape");
+ // Informazioni legali (en italiano)
+ v("pie: 4 enlaces legales",await q.locator(".legali button").count()===4);
+ for(const [k,txt] of [["azienda","Marchio siciliano"],["note","Legge spagnola 34/2002"],["privacy","Responsabile della protezione dei dati"]]){
+  await q.click(`.legali [data-legale=${k}]`);await q.waitForTimeout(250);
+  const ok=await q.evaluate(([k,txt])=>{const d=document.querySelector("#dlg-legale"),sec=[...d.querySelectorAll("section")].filter(x=>!x.hidden);return d.open&&sec.length===1&&sec[0].dataset.scheda===k&&sec[0].textContent.includes(txt)&&d.querySelector(`.lg-schede [data-scheda=${k}]`).getAttribute("aria-selected")==="true";},[k,txt]);
+  v(`legale «${k}» se abre en su pestaña`,ok);await q.click("#dlg-legale .pie button");await q.waitForTimeout(150);
+ }
+ await q.click(".legali [data-legale=note]");await q.click("#lg-note .lg-link[data-scheda=privacy]");await q.waitForTimeout(200);
+ v("note legali → privacy",await q.evaluate(()=>!document.querySelector("#lg-privacy").hidden));
+ await q.click("#lg-privacy .lg-link[data-cookies]");await q.waitForTimeout(300);
+ v("privacy → cookie",await q.evaluate(()=>document.querySelector("#dlg-cookies").open&&!document.querySelector("#dlg-legale").open));
+ await q.click("[data-cookies=cerrar]");
  const r0=await c0.newPage();vigila(r0);await r0.goto(B+"/");await r0.waitForTimeout(700);v("portada pública: enlace de cookies",await r0.isVisible(".enlace-cookies"));
  const fu=await q.evaluate(async()=>{await document.fonts.ready;return ["Manrope","Montserrat","Bodoni Moda"].map(f=>document.fonts.check(`16px "${f}"`));});
  v("letras cargadas desde la propia web",fu.every(Boolean)&&!fuera.length,JSON.stringify(fu)+fuera.join(","));
