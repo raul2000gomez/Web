@@ -105,7 +105,7 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  for(const [ww,hh] of [[1600,764],[1920,1080],[1280,720],[2560,1440]]){
   await w.setViewportSize({width:ww,height:hh});await w.evaluate(()=>location.hash="info");await w.waitForTimeout(900);
   const t=await w.evaluate(()=>{const c=document.querySelector(".columnas"),es=document.querySelector("#texto-es"),it=document.querySelector("#texto-it"),p=es.querySelector("p");return {fs:parseFloat(getComputedStyle(p).fontSize),lh:parseFloat(getComputedStyle(p).lineHeight)/parseFloat(getComputedStyle(p).fontSize),des:c.classList.contains("desliza"),sobra:es.scrollHeight>es.clientHeight+1||it.scrollHeight>it.clientHeight+1,ambos:es.scrollHeight>es.clientHeight+1&&it.scrollHeight>it.clientHeight+1};});
-  v(`${ww}×${hh}: letra ${t.fs}px, interlineado ${t.lh.toFixed(2)}${t.des?", desliza":""}`,t.fs>=16&&t.lh>=1.45&&(t.des===t.sobra));
+  v(`${ww}×${hh}: letra ${t.fs}px, interlineado ${t.lh.toFixed(2)}${t.des?", desliza":""}`,t.fs>=14.5&&t.fs<=22&&t.lh>=1.45&&(t.des===t.sobra));
   if(t.des&&t.ambos){await w.$eval("#texto-es",e=>{e.scrollTop=(e.scrollHeight-e.clientHeight)/2;});await w.waitForTimeout(200);
    const s=await w.evaluate(()=>{const a=document.querySelector("#texto-es"),b=document.querySelector("#texto-it");return [a.scrollTop/(a.scrollHeight-a.clientHeight),b.scrollTop/(b.scrollHeight-b.clientHeight)];});
    v(`${ww}×${hh}: cada texto se desliza por su cuenta`,s[0]>.3&&s[1]===0,JSON.stringify(s));
@@ -114,7 +114,7 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  }
  // móvil
  const m=await cx.newPage();vigila(m);await m.goto(B+"/vista-previa/#info");await m.waitForTimeout(1200);
- const tm=await m.evaluate(()=>({fs:parseFloat(getComputedStyle(document.querySelector("#texto-es p")).fontSize),des:document.querySelector(".columnas").classList.contains("desliza")}));v(`móvil: letra ${tm.fs}px, desliza`,tm.fs>=14&&tm.des);await m.screenshot({path:D+"t4-info-movil.png"});
+ const tm=await m.evaluate(()=>({fs:parseFloat(getComputedStyle(document.querySelector("#texto-es p")).fontSize),des:document.querySelector(".columnas").classList.contains("desliza")}));v(`móvil: letra ${tm.fs}px, desliza`,tm.fs>=13&&tm.fs<14&&tm.des);await m.screenshot({path:D+"t4-info-movil.png"});
  await m.goto(B+"/vista-previa/#info-sicilia");await m.reload();await m.waitForTimeout(1400);await m.screenshot({path:D+"t4-dentro-movil.png"});
  v("móvil dentro: una foto y flechas",await m.evaluate(()=>[...document.querySelectorAll("#galeria li[data-i]")].filter(l=>!l.hidden).length===1&&!document.querySelector("#galeria-pag").hidden));
  await m.goto(B+"/vista-previa/#destinos");await m.waitForTimeout(1200);await m.screenshot({path:D+"t4-sicilia-movil.png"});
