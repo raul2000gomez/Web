@@ -78,7 +78,7 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
   v(`${ww}×${hh}: letra ${t.fs}px, interlineado ${t.lh.toFixed(2)}${t.des?", desliza":""}`,t.fs>=16&&t.lh>=1.45&&(t.des===t.sobra));
   if(t.des&&t.ambos){await w.$eval("#texto-es",e=>{e.scrollTop=(e.scrollHeight-e.clientHeight)/2;});await w.waitForTimeout(200);
    const s=await w.evaluate(()=>{const a=document.querySelector("#texto-es"),b=document.querySelector("#texto-it");return [a.scrollTop/(a.scrollHeight-a.clientHeight),b.scrollTop/(b.scrollHeight-b.clientHeight)];});
-   v(`${ww}×${hh}: el italiano acompaña al deslizar`,Math.abs(s[0]-s[1])<.05,JSON.stringify(s));
+   v(`${ww}×${hh}: cada texto se desliza por su cuenta`,s[0]>.3&&s[1]===0,JSON.stringify(s));
    await w.$eval("#texto-es",e=>{e.scrollTop=0;});await w.waitForTimeout(150);}
   await w.screenshot({path:D+`t4-info-${ww}.png`});
  }
