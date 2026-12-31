@@ -46,11 +46,13 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  await w.click("a[href='#info-sicilia']");await w.waitForTimeout(1200);
  const g1=await w.evaluate(()=>{const vis=[...document.querySelectorAll("#galeria li[data-i]")].filter(l=>!l.hidden);const im=vis[0]?.querySelector("img"),r=im?.getBoundingClientRect(),c=document.querySelector("#galeria-caja").getBoundingClientRect();return {n:vis.length,ref:im?.dataset.ref,rat:r&&r.width/r.height,nat:im&&im.naturalWidth/im.naturalHeight,alto:r&&r.height,caja:c.height,pag:!document.querySelector("#galeria-pag").hidden,puntos:document.querySelectorAll("#galeria-puntos button").length};});
  v("dentro: una sola foto a la vista",g1.n===1,JSON.stringify(g1));v("dentro: grande y entera",g1.rat&&Math.abs(g1.rat-g1.nat)<.02&&g1.alto>g1.caja*.7,JSON.stringify(g1));
- v("dentro: flechas abajo (3 fotos)",g1.pag&&g1.puntos===3);
+ v("dentro: flechas abajo (4 fotos, la portada incluida)",g1.pag&&g1.puntos===4);
+ const fl=await w.evaluate(()=>{const r=document.querySelector("#galeria-sig").getBoundingClientRect();return [r.width,r.height];});v("flechas más grandes (58 px)",fl[0]>=58&&fl[1]>=58,JSON.stringify(fl));
+ const orden=await w.evaluate(async()=>{const api=await (await fetch("/api/fotos")).json();const g=[...document.querySelectorAll("#galeria li[data-i] img")].map(i=>i.dataset.ref.match(/[0-9a-f]{32}/)[0]);return JSON.stringify(g)===JSON.stringify(api.sicilia);});v("dentro: el orden exacto del panel, desde la 1.ª",orden);
  await w.screenshot({path:D+"t4-dentro-1.png"});
  await w.click("#galeria-sig");await w.waitForTimeout(500);
  const g2=await w.evaluate(()=>{const vis=[...document.querySelectorAll("#galeria li[data-i]")].filter(l=>!l.hidden);const im=vis[0].querySelector("img"),r=im.getBoundingClientRect();return {i:vis[0].dataset.i,rat:r.width/r.height};});
- v("flecha: pasa a la 2.ª (apaisada, entera)",g2.i==="1"&&Math.abs(g2.rat-2)<.03,JSON.stringify(g2));await w.screenshot({path:D+"t4-dentro-2.png"});
+ v("flecha: pasa a la 2.ª (vertical, entera)",g2.i==="1"&&Math.abs(g2.rat-.625)<.03,JSON.stringify(g2));await w.screenshot({path:D+"t4-dentro-2.png"});
  await w.keyboard.press("ArrowRight");await w.waitForTimeout(400);v("tecla →: 3.ª",await w.evaluate(()=>[...document.querySelectorAll("#galeria li[data-i]")].find(l=>!l.hidden).dataset.i)==="2");
  await w.click("#galeria li:not([hidden]) .pub");await w.waitForTimeout(500);v("al pulsar: visor a pantalla completa",await w.evaluate(()=>document.querySelector("#visor").open));await w.keyboard.press("Escape");await w.waitForTimeout(300);
  // SMXPERIENCE: imagen fija
