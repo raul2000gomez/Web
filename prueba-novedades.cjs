@@ -27,6 +27,9 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  await q.reload();await q.waitForTimeout(700);v("cookies: no vuelve a salir",await q.isHidden("#cookies"));
  await q.click(".enlace-cookies");await q.waitForTimeout(300);v("cookies: el enlace de la portada abre la política",await q.evaluate(()=>document.querySelector("#dlg-cookies").open));
  await q.keyboard.press("Escape");
+ // Portada: SMCONSIGLIERE POLITICA bajo el nombre, mismo ancho, sin tocar los botones
+ {const m=await q.evaluate(()=>{const t=e=>{const r=document.createRange();r.selectNodeContents(e.firstChild);const rs=[...r.getClientRects()];return {l:rs[0].left,r:rs[rs.length-1].right,b:rs[0].bottom,t:rs[0].top}};const a=t(document.querySelector(".marca-txt")),b=t(document.querySelector("#marca-sub")),acc=document.querySelector(".accesos").getBoundingClientRect();return {txt:document.querySelector("#marca-sub").textContent,dl:Math.abs(a.l-b.l),dw:Math.abs((a.r-a.l)-(b.r-b.l))/(a.r-a.l),debajo:b.t>a.t,libre:b.l>acc.right||b.t>acc.bottom};});
+  v("portada: subtítulo SMCONSIGLIERE POLITICA, alineado y del mismo ancho",m.txt==="SMCONSIGLIERE POLITICA"&&m.dl<4&&m.dw<.03&&m.debajo&&m.libre,JSON.stringify(m));}
  // Informazioni legali (en italiano)
  v("pie: 4 enlaces legales",await q.locator(".legali button").count()===4);
  for(const [k,txt] of [["azienda","Marchio siciliano"],["note","Legge spagnola 34/2002"],["privacy","Responsabile della protezione dei dati"]]){
