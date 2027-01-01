@@ -12,7 +12,7 @@ let ok=0,mal=0;const v=(n,c,x)=>{c?ok++:mal++;console.log(c?"ok  ":"MAL ",n,c?""
  await p.goto(B+"/panel/");await p.waitForSelector("#entrar:not([hidden])");await p.screenshot({path:D+"1.png"});
  await p.fill("#clave","mala");await p.click("#entrar .btn");await p.waitForFunction(()=>document.querySelector("#error").textContent);v("clave mala avisa",/no es correcta/.test(await p.textContent("#error")));
  await p.fill("#clave",CL);await p.click("#entrar .btn");await p.waitForSelector("#inicio:not([hidden])");await p.waitForTimeout(400);
- v("18 apartados (16 de fotos y 2 fondos)",await p.locator(".lista button:not(:has(i.aa))").count()==18);await p.screenshot({path:D+"2.png"});
+ v("19 apartados (17 de fotos y 2 fondos)",await p.locator(".lista button:not(:has(i.aa))").count()==19);await p.screenshot({path:D+"2.png"});
  await p.click(".lista button:has-text('Sicilia')");await p.waitForSelector("#apartado:not([hidden])");
  await p.setInputFiles("#archivos",[D+"v.jpg",D+"h.jpg",D+"mala.jpg",D+"x.jpg"]);await p.waitForFunction(()=>/subidas/.test(document.querySelector("#estado").textContent),null,{timeout:60000});
  const e=await p.textContent("#estado");console.log("   ",e);v("3 subidas y avisa de la mala",/^3 fotos/.test(e)&&/mala\.jpg/.test(e));v("3 en rejilla",await p.locator("#fotos img").count()==3);
