@@ -14,9 +14,14 @@ const idioma=w=>w.evaluate(()=>[...document.querySelectorAll("#nota-sm [data-not
   await w.goto(B+"/vista-previa/#destinos");await w.waitForTimeout(1000);
   const t=await w.evaluate(()=>document.querySelector('#nota-sm [data-nota-l="it"]').textContent);
   v(tipo+": texto de Carlo en italiano",/^SICILIAMEDIA\s*Le immagini e i contenuti di questo sito web sono forniti esclusivamente a titolo informativo professionale e in nessun caso a scopo commerciale o pubblicitario\. Grazie$/.test(t.trim()),t);
-  v(tipo+": solo italiano, sin selector de idioma",await w.evaluate(()=>{const N=document.querySelector("#nota-sm");return !N.querySelector("[data-nota]")&&N.querySelector('[data-nota-l="es"]').hidden&&getComputedStyle(N.querySelector('[data-nota-l="es"]')).display==="none";}));
-  const h0=await w.evaluate(()=>document.querySelector("#nota-sm").innerHTML);await w.mouse.move(2,2);await w.waitForTimeout(9000);
-  v(tipo+": fijo: a los 9 s sigue igual",await w.evaluate(h=>document.querySelector("#nota-sm").innerHTML===h,h0));
+  v(tipo+": empieza en italiano",await idioma(w)==="it");
+  const h0=await w.evaluate(()=>document.querySelector("#nota-sm").getBoundingClientRect().height);await w.mouse.move(2,2);await w.waitForTimeout(9000);
+  v(tipo+": sin movimiento: a los 9 s sigue en italiano",await idioma(w)==="it");
+  await w.click('#nota-sm [data-nota="es"]');await w.waitForTimeout(200);
+  const h1=await w.evaluate(()=>document.querySelector("#nota-sm").getBoundingClientRect().height);
+  v(tipo+": ES muestra el español, sin cambiar el tamaño del recuadro",await idioma(w)==="es"&&Math.abs(h1-h0)<1,h0+"/"+h1);
+  await w.click('#nota-sm [data-nota="it"]');await w.waitForTimeout(200);
+  v(tipo+": IT vuelve al italiano",await idioma(w)==="it");
   if(tipo==="pc"){
    const g=await w.evaluate(()=>{const n=document.querySelector("#nota-sm").getBoundingClientRect(),m=document.querySelector(".menu a").getBoundingClientRect(),ms=[...document.querySelectorAll("#rejilla .marco")].map(x=>x.getBoundingClientRect());return {ancho:Math.round(n.width)===Math.round(m.width),izq:Math.round(n.left)===Math.round(m.left),abajo:Math.abs(n.bottom-Math.max(...ms.map(r=>r.bottom)))<2}});
    v("pc: mismo ancho y lado que los botones; abajo, a la altura de las tarjetas",g.ancho&&g.izq&&g.abajo,JSON.stringify(g));
