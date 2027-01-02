@@ -1,5 +1,5 @@
 // Pruebas de: textos SMCONTATTI (más grandes, con aire, deslizan a la par), cookies, imagen fija de SMXPERIENCE,
-// tarjetas con la forma de su portada, una foto grande con flechas dentro, fondos desde el panel y letras locales
+// tarjetas iguales (2:3, Carlo), una foto grande con flechas dentro, fondos desde el panel y letras locales
 const {chromium,devices}=require("playwright");const B="http://localhost:8099",D="/tmp/claude-0/s/911752570579/scratchpad/prueba/";
 let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"MAL  ")+n+(ok?"":"  "+x));};
 (async()=>{const b=await chromium.launch();const er=[],fuera=[];
@@ -85,8 +85,8 @@ let bien=0,mal=0;const v=(n,ok,x="")=>{ok?bien++:mal++;console.log((ok?"ok   ":"
  v("web: fondo de la portada, el subido",(await w.$eval(".capa-portada",x=>x.style.backgroundImage)).includes(idF));await w.screenshot({path:D+"t4-portada-fondo.png"});
  await w.evaluate(()=>location.hash="destinos");await w.waitForTimeout(1200);
  const fr=await w.evaluate(()=>[...document.querySelectorAll("#rejilla .marco")].map(m=>{const r=m.getBoundingClientRect();return +(r.width/r.height).toFixed(3);}));
- v("tarjeta de Sicilia con la forma de su portada (4:5)",Math.abs(fr[0]-.8)<.02&&fr.slice(1).every(x=>Math.abs(x-.5628)<.02),JSON.stringify(fr));
- const ent=await w.evaluate(()=>{const im=document.querySelector("img[data-tarjeta='sicilia']"),r=im.getBoundingClientRect();return Math.abs(r.width/r.height-im.naturalWidth/im.naturalHeight)<.02;});v("portada entera, sin recortar",ent);
+ v("todas las tarjetas iguales, 2:3 como la del «cuore» (aunque la portada sea 4:5)",fr.every(x=>Math.abs(x-.6667)<.01),JSON.stringify(fr));
+ const ent=await w.evaluate(()=>{const im=document.querySelector("img[data-tarjeta='sicilia']"),m=im.closest(".marco").getBoundingClientRect(),r=im.getBoundingClientRect();return getComputedStyle(im).objectFit==="cover"&&Math.abs(r.width-m.width)<3.5&&Math.abs(r.height-m.height)<3.5;});v("la portada llena la tarjeta (sin huecos)",ent);
  await w.screenshot({path:D+"t4-sicilia.png"});
  {const m=await w.evaluate(()=>{const rs=[...document.querySelectorAll("#rejilla .marco")].map(x=>x.getBoundingClientRect());const menu=[...document.querySelectorAll(".menu a")].map(a=>a.getBoundingClientRect());const cm=(Math.min(...menu.map(r=>r.top))+Math.max(...menu.map(r=>r.bottom)))/2;
    return {altos:[...new Set(rs.map(r=>Math.round(r.height)))],dentro:rs.every(r=>r.right<=innerWidth-10&&r.bottom<=innerHeight&&r.top>=0),solapan:rs.some((a,i)=>rs.some((b,j)=>i<j&&!(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))),menuCentro:Math.round(cm),mitad:innerHeight/2};});
